@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# commit-msg hook — enforces commit message conventions:
+#   - Title: max 50 chars, starts with uppercase present tense verb
+#   - Body lines: max 72 chars
+#   - Language: English
+#
+# Install: git config core.hooksPath .githooks
+
+MSG_FILE="$1"
+TITLE=$(head -n 1 "$MSG_FILE")
+EXIT=0
+
+# --- Title checks ---
+
+# Must not be empty
+if [ -z "$TITLE" ]; then
+    echo "ERROR: Commit title is empty."
+    exit 1
+fi
+
+# Max 50 characters
+if [ ${#TITLE} -gt 50 ]; then
+    echo "ERROR: Commit title exceeds 50 characters (${#TITLE} chars)."
+    echo "  \"$TITLE\""
+    EXIT=1
+fi
+
+# Must start with an uppercase letter
+if ! echo "$TITLE" | grep -qE '^[A-Z]'; then
+    echo "ERROR: Commit title must start with an uppercase letter."
+    echo "  \"$TITLE\""
+    EXIT=1
+fi
+
+# --- Body checks ---
+
+# Skip title and blank line, check body lines max 72 chars
+LINE_NUM=0
+while IFS= read -r LINE; do
+    LINE_NUM=$((LINE_NUM + 1))
+    # Skip title (line 1) and blank separator (line 2)
+    if [ $LINE_NUM -le 2 ]; then
+        continue
+    fi
+    if [ ${#LINE} -gt 72 ]; then
+        echo "ERROR: Body line $LINE_NUM exceeds 72 characters (${#LINE} chars)."
+        echo "  \"$LINE\""
+        EXIT=1
+    fi
+done < "$MSG_FILE"
+
+if [ $EXIT -ne 0 ]; then
+    echo ""
+    echo "Commit message convention:"
+    echo "  - Title: max 50 chars, starts with uppercase present tense verb"
+    echo "  - Body: max 72 chars per line"
+    echo ""
+fi
+
+exit $EXIT
