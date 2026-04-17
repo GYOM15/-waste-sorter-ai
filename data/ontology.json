@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "note": "Ce fichier est une référence pour Membre C. La vraie base de connaissances est construite dans src/knowledge_base.py via rdflib (style labo 03).",
+    "sources": {
+      "montreal_bac_bleu": "https://montreal.ca/articles/que-mettre-dans-le-bac-bleu",
+      "montreal_organique": "https://montreal.ca/articles/la-collecte-des-matieres-organiques",
+      "montreal_ecocentres": "https://montreal.ca/articles/les-eco-centres",
+      "recyc_quebec_bac": "https://www.recyc-quebec.gouv.qc.ca/citoyens/mieux-gerer-mes-matieres/quoi-mettre-dans-mon-bac",
+      "recyc_quebec_rdd": "https://www.recyc-quebec.gouv.qc.ca/citoyens/mieux-gerer-mes-matieres/residus-domestiques-dangereux"
+    },
+    "version": "1.0"
+  },
+  "categories": ["recyclage", "compost", "dechet", "dangereux"],
+  "objects": {
+    "canette_aluminium":   { "material": "aluminium",           "category": "recyclage", "advice": "Rincez rapidement avant de déposer dans le bac bleu.",                                "source": "Ville de Montréal — Bac bleu" },
+    "bouteille_plastique": { "material": "plastique_PET",       "category": "recyclage", "advice": "Videz et rincez. Le bouchon peut rester sur la bouteille.",                            "source": "Ville de Montréal — Bac bleu" },
+    "verre_bouteille":     { "material": "verre",               "category": "recyclage", "advice": "Rincez. Ne mettez pas de bouchon métallique à l'intérieur.",                           "source": "Ville de Montréal — Bac bleu" },
+    "carton_propre":       { "material": "carton",              "category": "recyclage", "advice": "Aplatissez. Assurez-vous qu'il soit sec et propre.",                                   "source": "Ville de Montréal — Bac bleu" },
+    "tetra_pak":           { "material": "carton_composite",    "category": "recyclage", "advice": "Rincez et aplatissez. Accepté dans le bac bleu à Montréal.",                           "source": "Ville de Montréal — Bac bleu" },
+    "boite_conserve":      { "material": "acier",               "category": "recyclage", "advice": "Rincez la boîte. Le couvercle peut rester attaché.",                                  "source": "Ville de Montréal — Bac bleu" },
+    "pot_yogourt":         { "material": "plastique_PP",        "category": "recyclage", "advice": "Rincez le pot. Le couvercle en aluminium est aussi recyclable.",                       "source": "Ville de Montréal — Bac bleu" },
+    "journal_magazine":    { "material": "papier",              "category": "recyclage", "advice": "Déposez à plat dans le bac bleu. Pas besoin de retirer les agrafes.",                 "source": "Ville de Montréal — Bac bleu" },
+    "bouteille_plastique_dur": { "material": "plastique_HDPE",  "category": "recyclage", "advice": "Rincez et écrasez si possible pour économiser de l'espace.",                           "source": "Ville de Montréal — Bac bleu" },
+    "reste_alimentaire":   { "material": "organique",           "category": "compost",   "advice": "Déposez dans le bac brun. Peut être emballé dans du papier journal.",                  "source": "Ville de Montréal — Collecte matières organiques" },
+    "papier_essuietout":   { "material": "papier_organique",    "category": "compost",   "advice": "Papier essuie-tout usagé accepté dans le bac brun.",                                   "source": "Ville de Montréal — Collecte matières organiques" },
+    "carton_graisseux":    { "material": "carton_contamine",    "category": "dechet",    "advice": "Le carton souillé de gras n'est pas recyclable. Ordures ménagères.",                  "source": "Recyc-Québec — Quoi mettre dans le bac" },
+    "sac_plastique":       { "material": "plastique_film",      "category": "dechet",    "advice": "Ne pas mettre dans le bac bleu. Certaines épiceries ont des collectes.",               "source": "Recyc-Québec — Quoi mettre dans le bac" },
+    "styromousse":         { "material": "polystyrene",         "category": "dechet",    "advice": "Non recyclable en bac bleu. Réduire son utilisation à la source.",                     "source": "Recyc-Québec — Quoi mettre dans le bac" },
+    "capsule_cafe":        { "material": "aluminium_composite", "category": "dechet",    "advice": "Non recyclable en bac standard. Cherchez un programme de reprise fabricant.",          "source": "Recyc-Québec — Quoi mettre dans le bac" },
+    "verre_brise":         { "material": "verre_brise",         "category": "dechet",    "advice": "Emballez dans du papier journal et mettez aux ordures. Dangereux en bac bleu.",        "source": "Recyc-Québec — Quoi mettre dans le bac" },
+    "pile":                { "material": "pile_alcaline",       "category": "dangereux", "advice": "Déposez dans un point de collecte Call2Recycle (épiceries, bibliothèques).",           "source": "Recyc-Québec — Résidus domestiques dangereux (RDD)" },
+    "ampoule":             { "material": "verre_mercure",       "category": "dangereux", "advice": "Déposez à l'éco-centre ou dans un point de collecte SARCAN.",                          "source": "Recyc-Québec — Résidus domestiques dangereux (RDD)" },
+    "medicament":          { "material": "pharmaceutique",      "category": "dangereux", "advice": "Retournez à la pharmacie. Programme de récupération des médicaments.",                  "source": "Recyc-Québec — Résidus domestiques dangereux (RDD)" },
+    "huile_cuisine":       { "material": "huile_vegetale_usagee","category": "dangereux","advice": "Apportez à l'éco-centre de votre arrondissement (Montréal).",                          "source": "Ville de Montréal — Éco-centres" }
+  }
+}
