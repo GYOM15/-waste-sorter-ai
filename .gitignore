@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Tests & couverture
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Modeles ML (trop lourds pour Git)
+data/model/
+*.h5
+*.pt
+*.pth
+*.onnx
+*.pb
+
+# Datasets (trop lourds pour Git — voir README pour instructions)
+data/train_ready/
+data/garbage_classification/
+
+# Images uploadees
+data/images/*.jpg
+data/images/*.jpeg
+data/images/*.png
+!data/images/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Streamlit
+.streamlit/
+
+# Variables d'environnement
+.env
+.env.local
