@@ -59,3 +59,65 @@ EX = Namespace("http://uqam.ca/inf8790/waste#")
 
 # -- Categories de tri valides ----------------------------------------------
 VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
+
+
+# ==========================================================================
+# INTERFACE PUBLIQUE
+# ==========================================================================
+def get_rule(class_name: str) -> dict | None:
+    """
+    Retourne la regle de tri associee a un objet.
+
+    Args:
+        class_name : identifiant CNN (ex: "canette_aluminium")
+
+    Returns:
+        dict{material, category, advice, source} ou None si inconnu
+
+    TODO (Membre C) : executer une requete SPARQL sur le graphe RDF
+    pour recuperer les 4 proprietes de l'objet.
+    """
+    raise NotImplementedError("TODO (Membre C) : implementer get_rule.")
+
+
+def get_all_classes() -> list[str]:
+    """
+    Liste tous les identifiants d'objets connus dans l'ontologie.
+
+    Returns:
+        list[str] — ex: ["canette_aluminium", "bouteille_plastique", ...]
+
+    TODO (Membre C) : executer une requete SPARQL pour lister
+    tous les sujets de type ex:WasteObject.
+    """
+    raise NotImplementedError(
+        "TODO (Membre C) : implementer get_all_classes."
+    )
+
+
+def get_prior_probabilities(class_name: str) -> dict[str, float]:
+    """
+    Probabilites a priori P(categorie | objet) pour le reseau bayesien.
+
+    Args:
+        class_name : identifiant CNN
+
+    Returns:
+        dict[str, float] — {categorie: probabilite}, somme = 1.0
+
+    TODO (Membre C) : retourner les priors du dict _MOCK_PRIORS
+    (a definir), ou un prior par defaut si la classe est inconnue.
+    """
+    raise NotImplementedError(
+        "TODO (Membre C) : implementer get_prior_probabilities."
+    )
+
+
+def get_categories() -> list[str]:
+    """Retourne les 4 categories de tri valides."""
+    return VALID_CATEGORIES.copy()
+
+
+def category_exists(category: str) -> bool:
+    """Verifie qu'une categorie est valide."""
+    return category in VALID_CATEGORIES
