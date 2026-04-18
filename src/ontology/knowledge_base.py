@@ -121,3 +121,87 @@ def get_categories() -> list[str]:
 def category_exists(category: str) -> bool:
     """Verifie qu'une categorie est valide."""
     return category in VALID_CATEGORIES
+
+
+def get_networkx_graph() -> nx.DiGraph:
+    """
+    Retourne le graphe NetworkX (pour visualisation / blog).
+
+    Exemple d'utilisation (style labo 03) :
+      g = get_networkx_graph()
+      descendants_recyclage = nx.descendants(g, "recyclage")
+      racines = [n for n in g.nodes() if g.in_degree(n) == 0]
+
+    TODO (Membre C) : retourner le graphe construit par
+    _build_networkx_graph().
+    """
+    raise NotImplementedError(
+        "TODO (Membre C) : implementer get_networkx_graph."
+    )
+
+
+def reload() -> None:
+    """
+    Recharge les graphes RDF et NetworkX depuis zero.
+
+    Utile en developpement quand on modifie les regles de tri
+    et qu'on veut rafraichir sans redemarrer l'interpreteur.
+
+    TODO (Membre C) : reconstruire _RDF_GRAPH et _NX_GRAPH.
+    """
+    raise NotImplementedError(
+        "TODO (Membre C) : implementer reload."
+    )
+
+
+# ==========================================================================
+# HELPERS PRIVES — Construction du graphe RDF et NetworkX
+# ==========================================================================
+def _build_rdf_graph() -> Graph:
+    """
+    Construit le graphe RDF des regles de tri.
+
+    Style labo 03 (Data Fabric) — pour chaque objet, ajouter les 4 triplets :
+      (EX.nom_objet, RDF.type,        EX.WasteObject)
+      (EX.nom_objet, EX.hasCategory,  Literal("categorie"))
+      (EX.nom_objet, EX.hasMaterial,  Literal("matiere"))
+      (EX.nom_objet, EX.hasAdvice,    Literal("conseil"))
+      (EX.nom_objet, EX.hasSource,    Literal("source"))
+
+    TODO (Membre C) :
+      1. Lire data/ontology.json (reference des 20 regles)
+      2. Pour chaque objet, ajouter les triplets au Graph
+      3. Verifier que chaque source correspond a une URL officielle
+
+    Returns:
+        rdflib.Graph peuple avec les 20 objets
+    """
+    raise NotImplementedError(
+        "TODO (Membre C) : implementer _build_rdf_graph."
+    )
+
+
+def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
+    """
+    Construit un DiGraph NetworkX a partir du graphe RDF.
+
+    Style labo 03 — chaque objet devient un noeud relie a sa categorie
+    et a sa matiere par des aretes typees :
+      graphe.add_edge(obj, categorie, relation="appartient_a")
+      graphe.add_edge(obj, matiere,   relation="compose_de")
+
+    TODO (Membre C) :
+      1. Executer une requete SPARQL sur rdf_graph pour recuperer
+         (?objet, ?categorie, ?matiere)
+      2. Ajouter noeuds et aretes dans le DiGraph
+      3. Typer les noeuds (type="object" | "category" | "material")
+
+    Args:
+        rdf_graph : le graphe RDF peuple par _build_rdf_graph()
+
+    Returns:
+        networkx.DiGraph pret pour la visualisation
+    """
+    raise NotImplementedError(
+        "TODO (Membre C) : implementer _build_networkx_graph."
+    )
