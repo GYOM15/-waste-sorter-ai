@@ -81,3 +81,45 @@ def is_unknown(predictions: dict[str, float]) -> bool:
     """True si la confiance max est < THRESHOLD_UNCERTAIN (0.40)."""
     _, score = get_top_prediction(predictions)
     return score < THRESHOLD_UNCERTAIN
+
+
+# ==========================================================================
+# HELPERS PRIVES — Chargement du modele et inference
+# ==========================================================================
+def _load_model():
+    """
+    Charge le modele fine-tune depuis data/model/.
+
+    TODO (Membre A) : choisir un framework (Keras+JAX comme le labo 07B,
+    ou PyTorch), charger le fichier sauvegarde apres entrainement,
+    retourner l'objet modele pret pour l'inference.
+    """
+    raise NotImplementedError(
+        "TODO (Membre A) : implementer _load_model."
+    )
+
+
+def _preprocess_image(image_path: str):
+    """
+    Pretraite une image pour MobileNetV2 (resize 224x224, normalize, batch).
+
+    TODO (Membre A) : charger l'image, la redimensionner a IMG_SIZE,
+    normaliser les valeurs, ajouter la dimension batch. Retourner un
+    array compatible avec le framework choisi.
+    """
+    raise NotImplementedError(
+        "TODO (Membre A) : implementer _preprocess_image."
+    )
+
+
+def _run_inference(model, preprocessed_image) -> dict[str, float]:
+    """
+    Execute l'inference et retourne les scores softmax par classe.
+
+    TODO (Membre A) : appeler model.predict() (ou equivalent), associer
+    chaque score au nom de la classe (voir KNOWN_CLASSES), retourner
+    un dict trie par score decroissant.
+    """
+    raise NotImplementedError(
+        "TODO (Membre A) : implementer _run_inference."
+    )
