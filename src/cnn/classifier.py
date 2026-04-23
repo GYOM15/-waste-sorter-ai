@@ -57,3 +57,27 @@ def classify_image(image_path: str) -> dict[str, float]:
     raise NotImplementedError(
         "TODO (Membre A) : implementer classify_image."
     )
+
+
+def get_top_prediction(predictions: dict[str, float]) -> tuple[str, float]:
+    """Retourne la classe la plus probable et son score."""
+    top_class = max(predictions, key=predictions.get)
+    return top_class, predictions[top_class]
+
+
+def is_confident(predictions: dict[str, float]) -> bool:
+    """True si la confiance max est >= THRESHOLD_CONFIDENT (0.70)."""
+    _, score = get_top_prediction(predictions)
+    return score >= THRESHOLD_CONFIDENT
+
+
+def is_uncertain(predictions: dict[str, float]) -> bool:
+    """True si la confiance max est dans [0.40, 0.70[."""
+    _, score = get_top_prediction(predictions)
+    return THRESHOLD_UNCERTAIN <= score < THRESHOLD_CONFIDENT
+
+
+def is_unknown(predictions: dict[str, float]) -> bool:
+    """True si la confiance max est < THRESHOLD_UNCERTAIN (0.40)."""
+    _, score = get_top_prediction(predictions)
+    return score < THRESHOLD_UNCERTAIN
