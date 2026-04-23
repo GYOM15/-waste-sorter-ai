@@ -27,3 +27,36 @@ TODO (Membre B) :
 """
 
 from __future__ import annotations
+
+
+# ==========================================================================
+# INTERFACE PUBLIQUE — utilisee par decision_engine.py
+# ==========================================================================
+def infer_category(cnn_predictions: dict[str, float]) -> dict:
+    """
+    Inference bayesienne : P(categorie | predictions CNN).
+
+    Applique le theoreme de Bayes pour convertir les scores du CNN
+    (par objet) en probabilites par categorie de tri.
+
+    Args:
+        cnn_predictions : sortie de classify_image() — {classe: score}
+                          les scores doivent sommer a ~1.0
+
+    Returns:
+        dict avec cles :
+          "probabilities"  : dict[str, float] — {categorie: probabilite}
+          "best_category"  : str   — categorie la plus probable
+          "confidence"     : float — probabilite de la categorie choisie
+          "is_ambiguous"   : bool  — True si confiance < 0.60
+
+    TODO (Membre B) :
+      1. Recuperer les 4 categories via get_categories()
+      2. Construire la table de vraisemblance avec _build_likelihood_table()
+      3. Calculer le posterior avec _compute_bayes()
+      4. Identifier best_category et confidence
+      5. Marquer is_ambiguous si confidence < 0.60
+    """
+    raise NotImplementedError(
+        "TODO (Membre B) : implementer infer_category."
+    )
