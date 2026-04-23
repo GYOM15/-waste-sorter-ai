@@ -41,3 +41,19 @@ KNOWN_CLASSES: list[str] = _CONFIG["classes"]
 THRESHOLD_CONFIDENT: float = _CONFIG.get("threshold_confident", 0.70)
 THRESHOLD_UNCERTAIN: float = _CONFIG.get("threshold_uncertain", 0.40)
 IMG_SIZE: tuple = (224, 224)   # taille standard MobileNetV2
+
+
+# ==========================================================================
+# INTERFACE PUBLIQUE — utilisee par decision_engine.py
+# ==========================================================================
+def classify_image(image_path: str) -> dict[str, float]:
+    """
+    Classifie une image et retourne les scores de confiance par classe.
+
+    TODO (Membre A) : orchestrer _load_model, _preprocess_image et
+    _run_inference. Retourner un dict {classe: score} trie desc,
+    scores sommant a ~1.0.
+    """
+    raise NotImplementedError(
+        "TODO (Membre A) : implementer classify_image."
+    )
