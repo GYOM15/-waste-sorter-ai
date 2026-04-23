@@ -66,16 +66,9 @@ VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
 # ==========================================================================
 def get_rule(class_name: str) -> dict | None:
     """
-    Retourne la regle de tri associee a un objet.
+    Retourne la regle de tri d'un objet (material, category, advice, source).
 
-    Args:
-        class_name : identifiant CNN (ex: "canette_aluminium")
-
-    Returns:
-        dict{material, category, advice, source} ou None si inconnu
-
-    TODO (Membre C) : executer une requete SPARQL sur le graphe RDF
-    pour recuperer les 4 proprietes de l'objet.
+    TODO (Membre C) : executer une requete SPARQL sur le graphe RDF.
     """
     raise NotImplementedError("TODO (Membre C) : implementer get_rule.")
 
@@ -84,11 +77,7 @@ def get_all_classes() -> list[str]:
     """
     Liste tous les identifiants d'objets connus dans l'ontologie.
 
-    Returns:
-        list[str] — ex: ["canette_aluminium", "bouteille_plastique", ...]
-
-    TODO (Membre C) : executer une requete SPARQL pour lister
-    tous les sujets de type ex:WasteObject.
+    TODO (Membre C) : requete SPARQL sur tous les sujets ex:WasteObject.
     """
     raise NotImplementedError(
         "TODO (Membre C) : implementer get_all_classes."
@@ -99,14 +88,7 @@ def get_prior_probabilities(class_name: str) -> dict[str, float]:
     """
     Probabilites a priori P(categorie | objet) pour le reseau bayesien.
 
-    Args:
-        class_name : identifiant CNN
-
-    Returns:
-        dict[str, float] — {categorie: probabilite}, somme = 1.0
-
-    TODO (Membre C) : retourner les priors du dict _MOCK_PRIORS
-    (a definir), ou un prior par defaut si la classe est inconnue.
+    TODO (Membre C) : retourner _MOCK_PRIORS[class_name] ou le default.
     """
     raise NotImplementedError(
         "TODO (Membre C) : implementer get_prior_probabilities."
@@ -127,11 +109,6 @@ def get_networkx_graph() -> nx.DiGraph:
     """
     Retourne le graphe NetworkX (pour visualisation / blog).
 
-    Exemple d'utilisation (style labo 03) :
-      g = get_networkx_graph()
-      descendants_recyclage = nx.descendants(g, "recyclage")
-      racines = [n for n in g.nodes() if g.in_degree(n) == 0]
-
     TODO (Membre C) : retourner le graphe construit par
     _build_networkx_graph().
     """
@@ -143,9 +120,6 @@ def get_networkx_graph() -> nx.DiGraph:
 def reload() -> None:
     """
     Recharge les graphes RDF et NetworkX depuis zero.
-
-    Utile en developpement quand on modifie les regles de tri
-    et qu'on veut rafraichir sans redemarrer l'interpreteur.
 
     TODO (Membre C) : reconstruire _RDF_GRAPH et _NX_GRAPH.
     """
@@ -159,22 +133,10 @@ def reload() -> None:
 # ==========================================================================
 def _build_rdf_graph() -> Graph:
     """
-    Construit le graphe RDF des regles de tri.
+    Construit le graphe RDF des 20 regles de tri (style labo 03).
 
-    Style labo 03 (Data Fabric) — pour chaque objet, ajouter les 4 triplets :
-      (EX.nom_objet, RDF.type,        EX.WasteObject)
-      (EX.nom_objet, EX.hasCategory,  Literal("categorie"))
-      (EX.nom_objet, EX.hasMaterial,  Literal("matiere"))
-      (EX.nom_objet, EX.hasAdvice,    Literal("conseil"))
-      (EX.nom_objet, EX.hasSource,    Literal("source"))
-
-    TODO (Membre C) :
-      1. Lire data/ontology.json (reference des 20 regles)
-      2. Pour chaque objet, ajouter les triplets au Graph
-      3. Verifier que chaque source correspond a une URL officielle
-
-    Returns:
-        rdflib.Graph peuple avec les 20 objets
+    TODO (Membre C) : lire data/ontology.json et ajouter les 4 triplets
+    (hasCategory, hasMaterial, hasAdvice, hasSource) pour chaque objet.
     """
     raise NotImplementedError(
         "TODO (Membre C) : implementer _build_rdf_graph."
@@ -183,24 +145,10 @@ def _build_rdf_graph() -> Graph:
 
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
-    Construit un DiGraph NetworkX a partir du graphe RDF.
+    Construit un DiGraph NetworkX a partir du graphe RDF (style labo 03).
 
-    Style labo 03 — chaque objet devient un noeud relie a sa categorie
-    et a sa matiere par des aretes typees :
-      graphe.add_edge(obj, categorie, relation="appartient_a")
-      graphe.add_edge(obj, matiere,   relation="compose_de")
-
-    TODO (Membre C) :
-      1. Executer une requete SPARQL sur rdf_graph pour recuperer
-         (?objet, ?categorie, ?matiere)
-      2. Ajouter noeuds et aretes dans le DiGraph
-      3. Typer les noeuds (type="object" | "category" | "material")
-
-    Args:
-        rdf_graph : le graphe RDF peuple par _build_rdf_graph()
-
-    Returns:
-        networkx.DiGraph pret pour la visualisation
+    TODO (Membre C) : requete SPARQL (objet, categorie, matiere), ajouter
+    noeuds et aretes typees ("appartient_a", "compose_de").
     """
     raise NotImplementedError(
         "TODO (Membre C) : implementer _build_networkx_graph."
