@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-from knowledge_base import (
+from ontology.knowledge_base import (
     get_rule,
     get_all_classes,
     get_prior_probabilities,
