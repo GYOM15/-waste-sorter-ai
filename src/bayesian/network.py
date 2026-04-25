@@ -76,15 +76,33 @@ def _build_likelihood_table(
     known_classes: list[str],
 ) -> np.ndarray:
     """
-    Construit la table P(objet_CNN | categorie) (style labo 05 partie B).
+    Construit la table P(objet_CNN | categorie) style labo 05 partie B.
 
-    TODO (Membre B) : matrice (n_classes x n_cats) initialisee a 0.05,
-    valeur haute (0.80) sur la categorie de chaque objet connu (via
-    get_rule), puis normalisation par colonne.
+    La matrice est initialisee avec un bruit de base de 0.05.
+    Une valeur haute de 0.80 est placee sur la categorie de chaque
+    objet connu via get_rule, puis chaque colonne est normalisee.
     """
-    raise NotImplementedError(
-        "TODO (Membre B) : implementer _build_likelihood_table."
-    )
+    n_classes = len(known_classes)
+    n_categories = len(categories)
+
+    table = np.full((n_classes, n_categories), 0.05)
+
+    for i, cls in enumerate(known_classes):
+        rule = get_rule(cls)
+
+        if rule:
+            category = rule["category"]
+
+            if category in categories:
+                j = categories.index(category)
+                table[i][j] = 0.80
+
+    column_sums = table.sum(axis=0, keepdims=True)
+    column_sums[column_sums == 0] = 1.0
+
+    table = table / column_sums
+
+    return table
 
 
 def _compute_bayes(
