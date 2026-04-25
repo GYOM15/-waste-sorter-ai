@@ -56,6 +56,31 @@ BATCH_SIZE = 32     # nombre d'images traitees en meme temps
 EPOCHS     = 10     # nombre de passages complets sur le dataset
 LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
 
+def _build_model(n_classes: int):
+    """
+    Charge MobileNetV2 pre-entraine et adapte sa derniere couche.
+
+    On garde tous les poids existants tels quels — le modele sait
+    deja reconnaitre des formes, textures et couleurs grace a
+    son entrainement sur ImageNet. On remplace juste la derniere
+    couche pour qu'elle retourne nos classes a nous.
+
+    C'est le principe du transfer learning : on reutilise le travail
+    deja fait, on n'entraine que ce qui est nouveau.
+    """
+    # On utilise le GPU Apple Silicon si disponible, sinon le CPU
+    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    print(f"Device utilise : {device}")
+
+    # Chargement de MobileNetV2 avec ses poids pre-entraines
+    model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.DEFAULT)
+
+    # On remplace uniquement la derniere couche de classification
+    # pour qu'elle retourne n_classes scores au lieu de 1000
+    model.classifier[1] = nn.Linear(model.last_channel, n_classes)
+
+    return model.to(device), device
+
 def _build_dataloaders():
     """
     Charge les images et les prepare pour l'entrainement.
