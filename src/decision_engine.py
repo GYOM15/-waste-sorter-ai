@@ -87,3 +87,32 @@ class RecommendationResult:
     # Statut global
     status: str = "ok"          # "ok" | "uncertain" | "unknown"
     message: str = ""           # Message affiche a l'utilisateur
+
+
+# ==========================================================================
+# PIPELINE PRINCIPAL
+# ==========================================================================
+def process(image_path: str) -> RecommendationResult:
+    """
+    Orchestre le pipeline complet : image -> recommandation de tri.
+
+    TODO (Membre D) : enchainer classify_image -> infer_category ->
+    get_rule, remplir un RecommendationResult, et determiner le status
+    (ok / uncertain / unknown) selon les seuils CNN et l'ambiguite
+    bayesienne.
+    """
+    raise NotImplementedError(
+        "TODO (Membre D) : implementer process."
+    )
+
+
+def format_result(result: RecommendationResult) -> str:
+    """
+    Formate un RecommendationResult en texte lisible (debug / console).
+
+    TODO (Membre D) : composer un texte multi-lignes avec icone, classe
+    detectee, categorie finale, confiances, message, conseil et source.
+    """
+    raise NotImplementedError(
+        "TODO (Membre D) : implementer format_result."
+    )
