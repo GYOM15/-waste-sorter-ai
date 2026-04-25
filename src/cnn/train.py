@@ -238,9 +238,11 @@ def train():
       4. Lancer la boucle d'entrainement sur EPOCHS epochs
       5. Sauvegarder le modele entraine dans data/model/
     """
-    raise NotImplementedError(
-        "Sera implemente etape par etape dans les commits suivants."
-    )
+    _reorganize_images()
+    train_loader, val_loader, classes = _build_dataloaders()
+    model, device = _build_model(len(classes))
+    _run_training(model, device, train_loader, val_loader)
+    _save_checkpoint(model, classes)
 
 
 if __name__ == "__main__":
