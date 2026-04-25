@@ -1,6 +1,5 @@
 """
 Module : CNN Classifier
-Responsable : Membre A
 Technologie : Reseau de neurones convolutif (CNN) — Semaine 7
 
 Approche : Transfer learning avec MobileNetV2,
@@ -11,7 +10,7 @@ Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
 
 Statut actuel : SQUELETTE — signatures a implementer par Membre A.
 
-TODO (Membre A) :
+TODO  :
   1. Implementer _load_model()       — charger le modele fine-tune
   2. Implementer _preprocess_image() — normaliser l'image pour MobileNetV2
   3. Implementer _run_inference()    — executer model.predict() et retourner les scores
@@ -88,15 +87,30 @@ def is_unknown(predictions: dict[str, float]) -> bool:
 # ==========================================================================
 def _load_model():
     """
-    Charge le modele fine-tune depuis data/model/.
+    Charge le modele entraine depuis data/model/waste_classifier.pt.
 
-    TODO (Membre A) : choisir un framework (Keras+JAX comme le labo 07B,
-    ou PyTorch), charger le fichier sauvegarde apres entrainement,
-    retourner l'objet modele pret pour l'inference.
+    Le fichier contient les poids du modele et la liste des classes.
+    On reconstruit la meme architecture qu'a l'entrainement,
+    puis on charge les poids sauvegardes dedans.
+    On met le modele en mode evaluation pour desactiver le dropout.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer _load_model."
+    import torch
+    import torchvision.models as tv_models
+
+    checkpoint = torch.load(
+        str(_MODEL_DIR / "waste_classifier.pt"),
+        map_location="cpu"
     )
+    n_classes = len(checkpoint["our_classes"])
+
+    # On recrée la meme architecture que dans train.py
+    model = tv_models.mobilenet_v2(weights=None)
+    model.classifier[1] = torch.nn.Linear(model.last_channel, n_classes)
+    model.load_state_dict(checkpoint["model_state"])
+
+    # Mode evaluation : desactive le dropout, important pour l'inference
+    model.eval()
+    return model
 
 
 def _preprocess_image(image_path: str):
