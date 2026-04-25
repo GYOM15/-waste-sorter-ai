@@ -48,6 +48,8 @@ Sources officielles :
 """
 
 from __future__ import annotations
+import sys
+from pathlib import Path
 
 # -- Bibliotheques du labo 03 -----------------------------------------------
 import networkx as nx
@@ -66,11 +68,46 @@ VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
 # ==========================================================================
 def get_rule(class_name: str) -> dict | None:
     """
-    Retourne la regle de tri d'un objet (material, category, advice, source).
+    Requête SPARQL sur le graphe RDF pour récupérer la règle d'un objet.
+    Style labo 03 — Data Fabric.
 
-    TODO (Membre C) : executer une requete SPARQL sur le graphe RDF.
+    TODO (Membre C) :
+      - Ajouter tous les objets dans _build_rdf_graph()
+      - La requête SPARQL est déjà correcte, pas besoin de la modifier
+
+    Args:
+        class_name : identifiant CNN (ex: "canette_aluminium")
+
+    Returns:
+        dict{material, category, advice, source} ou None si inconnu
     """
-    raise NotImplementedError("TODO (Membre C) : implementer get_rule.")
+    query = """
+    SELECT ?category ?material ?advice ?source
+    WHERE {
+        ?obj a ex:WasteObject ;
+             ex:hasCategory ?category ;
+             ex:hasMaterial ?material ;
+             ex:hasAdvice   ?advice ;
+             ex:hasSource   ?source .
+        FILTER(STRENDS(STR(?obj), $class_id))
+    }
+    """
+    results = list(_RDF_GRAPH.query(
+        query,
+        initNs={"ex": EX},
+        initBindings={"class_id": Literal(class_name)}
+    ))
+
+    if not results:
+        return None
+
+    row = results[0]
+    return {
+        "category": str(row.category),
+        "material": str(row.material),
+        "advice":   str(row.advice),
+        "source":   str(row.source),
+    }
 
 
 def get_all_classes() -> list[str]:
