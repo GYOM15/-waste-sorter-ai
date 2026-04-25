@@ -48,8 +48,6 @@ Sources officielles :
 """
 
 from __future__ import annotations
-import sys
-from pathlib import Path
 
 # -- Bibliotheques du labo 03 -----------------------------------------------
 import networkx as nx
