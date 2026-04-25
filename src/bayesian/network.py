@@ -41,13 +41,41 @@ def infer_category(cnn_predictions: dict[str, float]) -> dict:
 
     Retourne {probabilities, best_category, confidence, is_ambiguous}.
     is_ambiguous = True si confidence < 0.60.
-
-    TODO (Membre B) : orchestrer _build_likelihood_table et
-    _compute_bayes, puis identifier best_category et confidence.
     """
-    raise NotImplementedError(
-        "TODO (Membre B) : implementer infer_category."
-    )
+    categories = get_categories()
+    known_classes = list(cnn_predictions.keys())
+
+    if not categories:
+        return {
+            "probabilities": {},
+            "best_category": None,
+            "confidence": 0.0,
+            "is_ambiguous": True,
+        }
+
+    if not known_classes:
+        uniform_probability = 1.0 / len(categories)
+        probabilities = {
+            category: uniform_probability for category in categories
+        }
+    else:
+        likelihood_table = _build_likelihood_table(categories, known_classes)
+        probabilities = _compute_bayes(
+            cnn_predictions,
+            likelihood_table,
+            categories,
+            known_classes,
+        )
+
+    best_category = max(probabilities, key=probabilities.get)
+    confidence = probabilities[best_category]
+
+    return {
+        "probabilities": probabilities,
+        "best_category": best_category,
+        "confidence": round(confidence, 4),
+        "is_ambiguous": confidence < 0.60,
+    }
 
 
 # ==========================================================================
