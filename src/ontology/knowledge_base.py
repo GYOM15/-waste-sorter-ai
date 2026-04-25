@@ -112,13 +112,23 @@ def get_rule(class_name: str) -> dict | None:
 
 def get_all_classes() -> list[str]:
     """
-    Liste tous les identifiants d'objets connus dans l'ontologie.
+    Requête SPARQL pour lister tous les objets connus.
 
-    TODO (Membre C) : requete SPARQL sur tous les sujets ex:WasteObject.
+    TODO (Membre C) :
+      - S'assurer que chaque classe ici correspond à une classe CNN
+        dans data/classes.json
+
+    Returns:
+        list[str] — identifiants des objets (ex: ["canette_aluminium", ...])
     """
-    raise NotImplementedError(
-        "TODO (Membre C) : implementer get_all_classes."
-    )
+    query = """
+    SELECT ?obj
+    WHERE { ?obj a ex:WasteObject . }
+    """
+    return [
+        str(row.obj).split("#")[-1]
+        for row in _RDF_GRAPH.query(query, initNs={"ex": EX})
+    ]
 
 
 def get_prior_probabilities(class_name: str) -> dict[str, float]:
