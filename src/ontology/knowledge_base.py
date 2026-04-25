@@ -133,13 +133,21 @@ def get_all_classes() -> list[str]:
 
 def get_prior_probabilities(class_name: str) -> dict[str, float]:
     """
-    Probabilites a priori P(categorie | objet) pour le reseau bayesien.
+    Probabilités a priori P(catégorie | objet) pour le réseau bayésien.
 
-    TODO (Membre C) : retourner _MOCK_PRIORS[class_name] ou le default.
+    TODO (Membre C) :
+      - Compléter _MOCK_PRIORS pour tous les objets ajoutés
+      - Méthode : encoder la règle principale à 0.90+ et distribuer
+        le reste sur les autres catégories
+      - Vérifier que chaque entrée somme à 1.0
+
+    Args:
+        class_name : identifiant CNN
+
+    Returns:
+        dict[str, float] — {catégorie: probabilité}, somme = 1.0
     """
-    raise NotImplementedError(
-        "TODO (Membre C) : implementer get_prior_probabilities."
-    )
+    return _MOCK_PRIORS.get(class_name, _DEFAULT_PRIOR)
 
 
 def get_categories() -> list[str]:
