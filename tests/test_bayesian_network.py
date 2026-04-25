@@ -57,3 +57,44 @@ def uniform_preds():
     ]
 
     return {class_name: 0.25 for class_name in classes}
+
+
+class TestInferCategoryStructure:
+    """Tests de structure du resultat de infer_category()."""
+
+    def test_returns_dict(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        assert isinstance(result, dict)
+
+    def test_has_required_keys(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+        required_keys = {
+            "probabilities",
+            "best_category",
+            "confidence",
+            "is_ambiguous",
+        }
+        missing = required_keys - set(result.keys())
+
+        assert not missing, f"Cles manquantes : {missing}"
+
+    def test_probabilities_is_dict(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        assert isinstance(result["probabilities"], dict)
+
+    def test_best_category_is_string(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        assert isinstance(result["best_category"], str)
+
+    def test_confidence_is_float(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        assert isinstance(result["confidence"], float)
+
+    def test_is_ambiguous_is_bool(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        assert isinstance(result["is_ambiguous"], bool)
