@@ -95,3 +95,27 @@ class TestIsConfident:
         """Un score en dessous du seuil ne doit pas etre confident."""
         preds = {"pile": 0.50, "canette_aluminium": 0.50}
         assert not is_confident(preds)
+
+class TestIsUncertain:
+    """Tests de is_uncertain()."""
+
+    def test_middle_score_is_uncertain(self):
+        """Un score entre les deux seuils doit etre uncertain."""
+        preds = {"pile": 0.55, "canette_aluminium": 0.45}
+        assert is_uncertain(preds)
+
+    def test_score_at_uncertain_threshold_is_uncertain(self):
+        """Un score exactement egal a THRESHOLD_UNCERTAIN doit etre uncertain."""
+        preds = {"pile": THRESHOLD_UNCERTAIN,
+                 "canette_aluminium": round(1.0 - THRESHOLD_UNCERTAIN, 4)}
+        assert is_uncertain(preds)
+
+    def test_high_score_is_not_uncertain(self):
+        """Un score confident ne doit pas etre uncertain."""
+        preds = {"pile": 0.90, "canette_aluminium": 0.10}
+        assert not is_uncertain(preds)
+
+    def test_low_score_is_not_uncertain(self):
+        """Un score trop bas ne doit pas etre uncertain."""
+        preds = {"pile": 0.20, "canette_aluminium": 0.80}
+        assert not is_uncertain(preds)
