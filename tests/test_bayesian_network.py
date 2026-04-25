@@ -98,3 +98,53 @@ class TestInferCategoryStructure:
         result = infer_category(high_confidence_preds)
 
         assert isinstance(result["is_ambiguous"], bool)
+
+
+class TestInferCategoryProbabilities:
+    """Tests sur les probabilites retournees."""
+
+    def test_probs_cover_all_categories(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        for category in VALID_CATEGORIES:
+            assert category in result["probabilities"], (
+                f"Categorie '{category}' manquante"
+            )
+
+    def test_probs_between_0_and_1(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        for category, probability in result["probabilities"].items():
+            assert 0.0 <= probability <= 1.0, (
+                f"P({category}) = {probability} hors [0, 1]"
+            )
+
+    def test_probs_sum_to_1(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+        total = sum(result["probabilities"].values())
+
+        assert abs(total - 1.0) < 0.02, (
+            f"Somme des probabilites = {total}"
+        )
+
+    def test_best_category_matches_max_prob(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+        expected_best = max(
+            result["probabilities"],
+            key=result["probabilities"].get,
+        )
+
+        assert result["best_category"] == expected_best
+
+    def test_confidence_matches_best_prob(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+        expected_confidence = result["probabilities"][
+            result["best_category"]
+        ]
+
+        assert abs(result["confidence"] - expected_confidence) < 0.001
+
+    def test_best_category_is_valid(self, high_confidence_preds):
+        result = infer_category(high_confidence_preds)
+
+        assert result["best_category"] in VALID_CATEGORIES
