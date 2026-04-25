@@ -141,15 +141,28 @@ def _preprocess_image(image_path: str):
     # unsqueeze(0) ajoute la dimension batch : (3,224,224) -> (1,3,224,224)
     return transform(img).unsqueeze(0)
 
-
 def _run_inference(model, preprocessed_image) -> dict[str, float]:
     """
-    Execute l'inference et retourne les scores softmax par classe.
+    Fait tourner le modele sur l'image et retourne les scores par classe.
 
-    TODO (Membre A) : appeler model.predict() (ou equivalent), associer
-    chaque score au nom de la classe (voir KNOWN_CLASSES), retourner
-    un dict trie par score decroissant.
+    On utilise softmax pour convertir les scores bruts en probabilites.
+    Le resultat est trie du score le plus haut au plus bas pour
+    faciliter la lecture par les autres modules du pipeline.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer _run_inference."
+    import torch
+
+    # On recupere la liste des classes depuis le checkpoint
+    # pour etre sur que l'ordre correspond bien aux scores
+    checkpoint = torch.load(
+        str(_MODEL_DIR / "waste_classifier.pt"),
+        map_location="cpu"
     )
+    model_classes = checkpoint["our_classes"]
+
+    # Pas besoin de calculer les gradients en inference
+    with torch.no_grad():
+        outputs = model(preprocessed_image)
+        scores  = torch.softmax(outputs, dim=1)[0].numpy()
+
+    result = {cls: float(scores[i]) for i, cls in enumerate(model_classes)}
+    return dict(sorted(result.items(), key=lambda x: x[1], reverse=True))
