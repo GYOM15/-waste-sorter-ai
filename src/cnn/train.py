@@ -56,6 +56,23 @@ BATCH_SIZE = 32     # nombre d'images traitees en meme temps
 EPOCHS     = 10     # nombre de passages complets sur le dataset
 LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
 
+def _save_checkpoint(model, classes):
+    """
+    Sauvegarde le modele entraine dans data/model/.
+
+    On sauvegarde aussi la liste des classes dans le meme fichier.
+    classifier.py en a besoin pour associer
+    chaque score a son nom de classe au moment de l'inference.
+    """
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    checkpoint = {
+        "model_state": model.state_dict(),
+        "our_classes": OUR_CLASSES,
+    }
+    path = MODEL_DIR / "waste_classifier.pt"
+    torch.save(checkpoint, str(path))
+    print(f"Modele sauvegarde dans {path}")
+
 def _run_training(model, device, train_loader, val_loader):
     """
     Lance la boucle d'entrainement sur EPOCHS epochs.
