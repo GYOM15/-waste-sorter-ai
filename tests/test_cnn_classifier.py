@@ -10,6 +10,7 @@ TODO (Membre A) : ecrire les tests unitaires couvrant :
 """
 
 import pytest
+from pathlib import Path
 
 from src.cnn.classifier import (
     get_top_prediction,
@@ -143,3 +144,57 @@ class TestIsUnknown:
         ]:
             flags = [is_confident(preds), is_uncertain(preds), is_unknown(preds)]
             assert sum(flags) == 1, f"Exactement 1 flag doit etre True, got {flags}"
+
+# Ces tests necessitent torch ET le modele entraine.
+# Ils sont sautes automatiquement en CI ou torch n'est pas installe.
+_MODEL_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "data" / "model" / "waste_classifier.pt"
+)
+
+
+def _torch_and_model_available() -> bool:
+    """Verifie que torch et le modele sont tous les deux disponibles."""
+    try:
+        import torch  # noqa: F401
+        return _MODEL_PATH.exists()
+    except ImportError:
+        return False
+
+
+_model_available = pytest.mark.skipif(
+    not _torch_and_model_available(),
+    reason="torch ou modele entraine non disponible"
+)
+
+
+class TestClassifyImageReal:
+    """Tests de classify_image() avec le vrai modele."""
+
+    @_model_available
+    def test_returns_dict(self):
+        """classify_image doit retourner un dictionnaire."""
+        import os
+        from src.cnn.classifier import classify_image
+        test_img = "data/train_ready/pile/" + os.listdir("data/train_ready/pile")[0]
+        result = classify_image(test_img)
+        assert isinstance(result, dict)
+
+    @_model_available
+    def test_scores_sum_to_approx_1(self):
+        """Les scores doivent sommer a approximativement 1.0."""
+        import os
+        from src.cnn.classifier import classify_image
+        test_img = "data/train_ready/pile/" + os.listdir("data/train_ready/pile")[0]
+        result = classify_image(test_img)
+        assert abs(sum(result.values()) - 1.0) < 0.01
+
+    @_model_available
+    def test_pile_predicted_correctly(self):
+        """Une image de pile doit etre classifiee comme pile."""
+        import os
+        from src.cnn.classifier import classify_image, get_top_prediction
+        test_img = "data/train_ready/pile/" + os.listdir("data/train_ready/pile")[0]
+        preds = classify_image(test_img)
+        top_class, _ = get_top_prediction(preds)
+        assert top_class == "pile"
