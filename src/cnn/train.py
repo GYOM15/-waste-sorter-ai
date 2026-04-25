@@ -56,6 +56,52 @@ BATCH_SIZE = 32     # nombre d'images traitees en meme temps
 EPOCHS     = 10     # nombre de passages complets sur le dataset
 LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
 
+def _run_training(model, device, train_loader, val_loader):
+    """
+    Lance la boucle d'entrainement sur EPOCHS epochs.
+
+    A chaque epoch on fait deux choses :
+      - On entraine sur les images de train et on ajuste les poids
+      - On evalue sur les images de validation sans toucher aux poids
+    Ca permet de voir si le modele apprend vraiment ou s'il memorise.
+    """
+    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    criterion = nn.CrossEntropyLoss()
+
+    for epoch in range(EPOCHS):
+        # -- Phase entrainement --
+        model.train()
+        total, correct, loss_sum = 0, 0, 0.0
+
+        for X, y in train_loader:
+            X, y = X.to(device), y.to(device)
+            optimizer.zero_grad()
+            outputs = model(X)
+            loss = criterion(outputs, y)
+            loss.backward()
+            optimizer.step()
+
+            loss_sum += loss.item()
+            correct  += (outputs.argmax(1) == y).sum().item()
+            total    += y.size(0)
+
+        # -- Phase validation --
+        model.eval()
+        val_correct, val_total = 0, 0
+
+        with torch.no_grad():
+            for X, y in val_loader:
+                X, y = X.to(device), y.to(device)
+                val_correct += (model(X).argmax(1) == y).sum().item()
+                val_total   += y.size(0)
+
+        print(
+            f"Epoch {epoch + 1}/{EPOCHS} | "
+            f"loss: {loss_sum / len(train_loader):.3f} | "
+            f"acc: {correct / total:.2%} | "
+            f"val_acc: {val_correct / val_total:.2%}"
+        )
+
 def _build_model(n_classes: int):
     """
     Charge MobileNetV2 pre-entraine et adapte sa derniere couche.
