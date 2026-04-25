@@ -164,23 +164,19 @@ def get_networkx_graph() -> nx.DiGraph:
     """
     Retourne le graphe NetworkX (pour visualisation / blog).
 
-    TODO (Membre C) : retourner le graphe construit par
-    _build_networkx_graph().
+    Exemple d'utilisation (style labo 03) :
+      g = get_networkx_graph()
+      descendants_recyclage = nx.descendants(g, "recyclage")
+      racines = [n for n in g.nodes() if g.in_degree(n) == 0]
     """
-    raise NotImplementedError(
-        "TODO (Membre C) : implementer get_networkx_graph."
-    )
+    return _NX_GRAPH
 
 
 def reload() -> None:
-    """
-    Recharge les graphes RDF et NetworkX depuis zero.
-
-    TODO (Membre C) : reconstruire _RDF_GRAPH et _NX_GRAPH.
-    """
-    raise NotImplementedError(
-        "TODO (Membre C) : implementer reload."
-    )
+    """Recharge les graphes RDF et NetworkX (utile en développement)."""
+    global _RDF_GRAPH, _NX_GRAPH
+    _RDF_GRAPH = _build_rdf_graph()
+    _NX_GRAPH  = _build_networkx_graph(_RDF_GRAPH)
 
 
 # ==========================================================================
