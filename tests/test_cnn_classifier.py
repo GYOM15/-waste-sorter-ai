@@ -35,3 +35,19 @@ class TestKnownClasses:
         for cls in KNOWN_CLASSES:
             assert isinstance(cls, str)
 
+class TestConfig:
+    """Tests des constantes de configuration."""
+
+    def test_img_size(self):
+        """IMG_SIZE doit etre (224, 224) — standard MobileNetV2."""
+        assert IMG_SIZE == (224, 224)
+
+    def test_threshold_order(self):
+        """THRESHOLD_UNCERTAIN doit etre inferieur a THRESHOLD_CONFIDENT."""
+        assert THRESHOLD_UNCERTAIN < THRESHOLD_CONFIDENT
+
+    def test_thresholds_in_unit_interval(self):
+        """Les deux seuils doivent etre entre 0 et 1."""
+        assert 0.0 < THRESHOLD_UNCERTAIN < 1.0
+        assert 0.0 < THRESHOLD_CONFIDENT < 1.0
+
