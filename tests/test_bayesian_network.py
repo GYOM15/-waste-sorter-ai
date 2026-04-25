@@ -148,3 +148,47 @@ class TestInferCategoryProbabilities:
         result = infer_category(high_confidence_preds)
 
         assert result["best_category"] in VALID_CATEGORIES
+
+
+class TestInferCategorySemantics:
+    """Tests semantiques : le reseau produit des resultats coherents."""
+
+    def test_canette_leads_to_recyclage(self, high_confidence_preds):
+        """Une canette avec haute confiance doit mener au recyclage."""
+        result = infer_category(high_confidence_preds)
+
+        assert result["best_category"] == "recyclage", (
+            "Une canette doit mener a recyclage, "
+            f"got '{result['best_category']}'"
+        )
+
+    def test_pile_leads_to_dangereux(self, dangerous_preds):
+        """Une pile avec haute confiance doit mener a dangereux."""
+        result = infer_category(dangerous_preds)
+
+        assert result["best_category"] == "dangereux", (
+            "Une pile doit mener a dangereux, "
+            f"got '{result['best_category']}'"
+        )
+
+    def test_ambiguous_triggers_low_confidence(self, ambiguous_preds):
+        """Des predictions ambigues doivent garder une confiance limitee."""
+        result = infer_category(ambiguous_preds)
+
+        assert result["confidence"] < 1.0, (
+            "Confiance doit etre < 1.0 sur cas ambigu"
+        )
+
+    def test_uniform_preds_returns_valid_result(self, uniform_preds):
+        """Des predictions uniformes ne doivent pas lever d'exception."""
+        result = infer_category(uniform_preds)
+
+        assert result["best_category"] in VALID_CATEGORIES
+
+    def test_high_confidence_not_ambiguous(self, high_confidence_preds):
+        """Des predictions haute confiance ne doivent pas etre ambigues."""
+        result = infer_category(high_confidence_preds)
+
+        assert not result["is_ambiguous"], (
+            "Predictions haute confiance ne doivent pas etre ambigues"
+        )
