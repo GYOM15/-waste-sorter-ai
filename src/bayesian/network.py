@@ -112,12 +112,34 @@ def _compute_bayes(
     known_classes: list[str],
 ) -> dict[str, float]:
     """
-    Applique le theoreme de Bayes (numpy pur, style labo 05).
+    Applique le theoreme de Bayes avec numpy.
 
-    TODO (Membre B) : prior uniforme, vraisemblance depuis likelihood_
-    table[i], evidence via np.dot, posterior = (likelihood * prior) /
-    evidence.
+    Le prior est uniforme. La vraisemblance vient de likelihood_table[i],
+    l'evidence est calculee avec np.dot, puis le posterior est calcule
+    avec (likelihood * prior) / evidence.
     """
-    raise NotImplementedError(
-        "TODO (Membre B) : implementer _compute_bayes."
-    )
+    if not cnn_predictions:
+        prior = np.ones(len(categories)) / len(categories)
+
+        return {
+            cat: float(prior[j])
+            for j, cat in enumerate(categories)
+        }
+
+    top_class = max(cnn_predictions, key=cnn_predictions.get)
+
+    if top_class in known_classes:
+        i = known_classes.index(top_class)
+    else:
+        i = 0
+
+    prior = np.ones(len(categories)) / len(categories)
+
+    p_positive_if_category = likelihood_table[i]
+    p_positive = np.dot(p_positive_if_category, prior)
+    posterior = (p_positive_if_category * prior) / p_positive
+
+    return {
+        cat: float(posterior[j])
+        for j, cat in enumerate(categories)
+    }
