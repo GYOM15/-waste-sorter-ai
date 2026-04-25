@@ -179,28 +179,234 @@ def reload() -> None:
     _NX_GRAPH  = _build_networkx_graph(_RDF_GRAPH)
 
 
-# ==========================================================================
-# HELPERS PRIVES — Construction du graphe RDF et NetworkX
-# ==========================================================================
+# ══════════════════════════════════════════════════════════════════════════════
+# CONSTRUCTION DU GRAPHE RDF (style labo 03 — Data Fabric)
+# Ce graphe est construit en mémoire au démarrage.
+# Membre C doit compléter les triplets RDF avec les 20 objets finaux.
+# ══════════════════════════════════════════════════════════════════════════════
 def _build_rdf_graph() -> Graph:
     """
-    Construit le graphe RDF des 20 regles de tri (style labo 03).
+    Construit le graphe RDF des règles de tri.
 
-    TODO (Membre C) : lire data/ontology.json et ajouter les 4 triplets
-    (hasCategory, hasMaterial, hasAdvice, hasSource) pour chaque objet.
+    Basé sur le style du labo 03 (Data Fabric) :
+      g = Graph()
+      EX = Namespace("http://uqam.ca/inf8790/waste#")
+      g.add((sujet, prédicat, objet))
+
+    TODO (Membre C) :
+      - Compléter avec les 20 objets finaux
+      - Vérifier les sources (Ville de Montréal / Recyc-Québec)
+      - Ajouter les triplets manquants pour chaque objet
+
+    Retourne : rdflib.Graph peuplé
     """
-    raise NotImplementedError(
-        "TODO (Membre C) : implementer _build_rdf_graph."
-    )
+    g = Graph()
+    g.bind("ex", EX)
+    g.bind("foaf", FOAF)
+
+    # ── Règles de tri — 20 objets sourcés ────────────────────────────────────
+    # Format des triplets RDF :
+    #   (EX.nom_objet, EX.hasCategory, Literal("catégorie"))
+    #   (EX.nom_objet, EX.hasMaterial, Literal("matière"))
+    #   (EX.nom_objet, EX.hasAdvice,   Literal("conseil"))
+    #   (EX.nom_objet, EX.hasSource,   Literal("source"))
+
+    _rules = [
+        # ── Recyclage (bac bleu) ─────────────────────────────────────────────
+        {
+            "id": "canette_aluminium",
+            "material": "aluminium",
+            "category": "recyclage",
+            "advice": "Rincez rapidement avant de déposer dans le bac bleu.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "bouteille_plastique",
+            "material": "plastique_PET",
+            "category": "recyclage",
+            "advice": "Videz et rincez. Le bouchon peut rester sur la bouteille.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "verre_bouteille",
+            "material": "verre",
+            "category": "recyclage",
+            "advice": "Rincez. Ne mettez pas de bouchon métallique à l'intérieur.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "carton_propre",
+            "material": "carton",
+            "category": "recyclage",
+            "advice": "Aplatissez le carton. Assurez-vous qu'il soit sec et propre.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "tetra_pak",
+            "material": "carton_composite",
+            "category": "recyclage",
+            "advice": "Rincez et aplatissez. Accepté dans le bac bleu à Montréal.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "boite_conserve",
+            "material": "acier",
+            "category": "recyclage",
+            "advice": "Rincez la boîte. Le couvercle peut rester attaché.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "pot_yogourt",
+            "material": "plastique_PP",
+            "category": "recyclage",
+            "advice": "Rincez le pot. Le couvercle en aluminium est aussi recyclable.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "journal_magazine",
+            "material": "papier",
+            "category": "recyclage",
+            "advice": "Déposez à plat dans le bac bleu. Pas besoin de retirer les agrafes.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        {
+            "id": "bouteille_plastique_dur",
+            "material": "plastique_HDPE",
+            "category": "recyclage",
+            "advice": "Rincez et écrasez si possible pour économiser de l'espace.",
+            "source": "Ville de Montréal — Bac bleu"
+        },
+        # ── Compost (bac brun) ───────────────────────────────────────────────
+        {
+            "id": "reste_alimentaire",
+            "material": "organique",
+            "category": "compost",
+            "advice": "Déposez dans le bac brun. Peut être emballé dans du papier journal.",
+            "source": "Ville de Montréal — Collecte matières organiques"
+        },
+        {
+            "id": "papier_essuietout",
+            "material": "papier_organique",
+            "category": "compost",
+            "advice": "Papier essuie-tout usagé accepté dans le bac brun.",
+            "source": "Ville de Montréal — Collecte matières organiques"
+        },
+        # ── Déchet (bac noir / ordures) ──────────────────────────────────────
+        {
+            "id": "carton_graisseux",
+            "material": "carton_contamine",
+            "category": "dechet",
+            "advice": "Le carton souillé de gras n'est pas recyclable. Ordures ménagères.",
+            "source": "Recyc-Québec — Quoi mettre dans le bac"
+        },
+        {
+            "id": "sac_plastique",
+            "material": "plastique_film",
+            "category": "dechet",
+            "advice": "Ne pas mettre dans le bac bleu. Certaines épiceries ont des collectes.",
+            "source": "Recyc-Québec — Quoi mettre dans le bac"
+        },
+        {
+            "id": "styromousse",
+            "material": "polystyrene",
+            "category": "dechet",
+            "advice": "Non recyclable en bac bleu. Réduire son utilisation à la source.",
+            "source": "Recyc-Québec — Quoi mettre dans le bac"
+        },
+        {
+            "id": "capsule_cafe",
+            "material": "aluminium_composite",
+            "category": "dechet",
+            "advice": "Non recyclable en bac standard. Cherchez un programme de reprise fabricant.",
+            "source": "Recyc-Québec — Quoi mettre dans le bac"
+        },
+        {
+            "id": "verre_brise",
+            "material": "verre_brise",
+            "category": "dechet",
+            "advice": "Emballez dans du papier journal et mettez aux ordures. Dangereux en bac bleu.",
+            "source": "Recyc-Québec — Quoi mettre dans le bac"
+        },
+        # ── Dangereux (RDD / éco-centre) ─────────────────────────────────────
+        {
+            "id": "pile",
+            "material": "pile_alcaline",
+            "category": "dangereux",
+            "advice": "Déposez dans un point de collecte Call2Recycle (épiceries, bibliothèques).",
+            "source": "Recyc-Québec — Résidus domestiques dangereux (RDD)"
+        },
+        {
+            "id": "ampoule",
+            "material": "verre_mercure",
+            "category": "dangereux",
+            "advice": "Déposez à l'éco-centre ou dans un point de collecte SARCAN.",
+            "source": "Recyc-Québec — Résidus domestiques dangereux (RDD)"
+        },
+        {
+            "id": "medicament",
+            "material": "pharmaceutique",
+            "category": "dangereux",
+            "advice": "Retournez à la pharmacie. Programme de récupération des médicaments.",
+            "source": "Recyc-Québec — Résidus domestiques dangereux (RDD)"
+        },
+        {
+            "id": "huile_cuisine",
+            "material": "huile_vegetale_usagee",
+            "category": "dangereux",
+            "advice": "Apportez à l'éco-centre de votre arrondissement (Montréal).",
+            "source": "Ville de Montréal — Éco-centres"
+        },
+    ]
+
+    for rule in _rules:
+        obj_uri = EX[rule["id"]]
+        g.add((obj_uri, RDF.type, EX.WasteObject))
+        g.add((obj_uri, EX.hasCategory, Literal(rule["category"])))
+        g.add((obj_uri, EX.hasMaterial, Literal(rule["material"])))
+        g.add((obj_uri, EX.hasAdvice,   Literal(rule["advice"])))
+        g.add((obj_uri, EX.hasSource,   Literal(rule["source"])))
+
+    return g
 
 
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
-    Construit un DiGraph NetworkX a partir du graphe RDF (style labo 03).
+    Construit un graphe NetworkX depuis le graphe RDF.
+    Style labo 03 : nx.DiGraph() avec add_nodes_from et add_edge.
 
-    TODO (Membre C) : requete SPARQL (objet, categorie, matiere), ajouter
-    noeuds et aretes typees ("appartient_a", "compose_de").
+    Permet de :
+      - Visualiser les relations entre objets et catégories
+      - Trouver les descendants d'une catégorie
+      - Identifier les nœuds racines (ancêtres ultimes, in_degree == 0)
+
+    TODO (Membre C) :
+      - Enrichir ce graphe pour la visualisation dans le blog
+      - Exemple du labo 03 :
+          graphe.add_edge("canette_aluminium", "recyclage", relation="appartient_à")
+          ancetres = [n for n in graphe.nodes() if graphe.in_degree(n) == 0]
     """
-    raise NotImplementedError(
-        "TODO (Membre C) : implementer _build_networkx_graph."
-    )
+    graphe = nx.DiGraph()
+
+    query = """
+    SELECT ?objet ?categorie ?matiere
+    WHERE {
+        ?objet a ex:WasteObject ;
+               ex:hasCategory ?categorie ;
+               ex:hasMaterial ?matiere .
+    }
+    """
+    for row in rdf_graph.query(query, initNs={"ex": EX}):
+        obj_id = str(row.objet).split("#")[-1]
+        cat    = str(row.categorie)
+        mat    = str(row.matiere)
+        graphe.add_node(obj_id, type="object")
+        graphe.add_node(cat,    type="category")
+        graphe.add_node(mat,    type="material")
+        graphe.add_edge(obj_id, cat, relation="appartient_a")
+        graphe.add_edge(obj_id, mat, relation="compose_de")
+
+    return graphe
+
+# ── Initialisation au démarrage ───────────────────────────────────────────────
+_RDF_GRAPH: Graph      = _build_rdf_graph()
+_NX_GRAPH:  nx.DiGraph = _build_networkx_graph(_RDF_GRAPH)
