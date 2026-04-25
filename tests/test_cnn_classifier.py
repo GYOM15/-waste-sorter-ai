@@ -22,7 +22,6 @@ from src.cnn.classifier import (
     IMG_SIZE,
 )
 
-
 class TestKnownClasses:
     """Tests de la liste de classes connues."""
 
@@ -51,3 +50,29 @@ class TestConfig:
         assert 0.0 < THRESHOLD_UNCERTAIN < 1.0
         assert 0.0 < THRESHOLD_CONFIDENT < 1.0
 
+class TestGetTopPrediction:
+    """Tests de get_top_prediction()."""
+
+    def test_returns_tuple(self):
+        """La fonction doit retourner un tuple de 2 elements."""
+        preds = {"pile": 0.89, "canette_aluminium": 0.11}
+        result = get_top_prediction(preds)
+        assert isinstance(result, tuple) and len(result) == 2
+
+    def test_top_has_highest_score(self):
+        """Le score retourne doit etre le maximum du dict."""
+        preds = {"pile": 0.89, "canette_aluminium": 0.11}
+        _, top_score = get_top_prediction(preds)
+        assert top_score == max(preds.values())
+
+    def test_top_class_is_string(self):
+        """La classe retournee doit etre une chaine de caracteres."""
+        preds = {"pile": 0.89, "canette_aluminium": 0.11}
+        top_class, _ = get_top_prediction(preds)
+        assert isinstance(top_class, str)
+
+    def test_top_class_is_key_of_predictions(self):
+        """La classe top doit exister dans le dict de predictions."""
+        preds = {"pile": 0.89, "canette_aluminium": 0.11}
+        top_class, _ = get_top_prediction(preds)
+        assert top_class in preds
