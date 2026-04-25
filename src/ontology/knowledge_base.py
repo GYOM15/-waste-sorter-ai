@@ -410,3 +410,35 @@ def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
 # ── Initialisation au démarrage ───────────────────────────────────────────────
 _RDF_GRAPH: Graph      = _build_rdf_graph()
 _NX_GRAPH:  nx.DiGraph = _build_networkx_graph(_RDF_GRAPH)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# MOCK — Probabilités a priori
+# Membre C doit compléter pour les objets ajoutés
+# ══════════════════════════════════════════════════════════════════════════════
+_MOCK_PRIORS: dict[str, dict[str, float]] = {
+    "canette_aluminium":   {"recyclage": 0.92, "dechet": 0.05, "compost": 0.01, "dangereux": 0.02},
+    "bouteille_plastique": {"recyclage": 0.88, "dechet": 0.10, "compost": 0.01, "dangereux": 0.01},
+    "verre_bouteille":     {"recyclage": 0.90, "dechet": 0.08, "compost": 0.01, "dangereux": 0.01},
+    "carton_propre":       {"recyclage": 0.85, "dechet": 0.12, "compost": 0.02, "dangereux": 0.01},
+    "tetra_pak":           {"recyclage": 0.80, "dechet": 0.16, "compost": 0.02, "dangereux": 0.02},
+    "boite_conserve":      {"recyclage": 0.91, "dechet": 0.07, "compost": 0.01, "dangereux": 0.01},
+    "pot_yogourt":         {"recyclage": 0.86, "dechet": 0.12, "compost": 0.01, "dangereux": 0.01},
+    "journal_magazine":    {"recyclage": 0.93, "dechet": 0.05, "compost": 0.01, "dangereux": 0.01},
+    "bouteille_plastique_dur": {"recyclage": 0.87, "dechet": 0.10, "compost": 0.02, "dangereux": 0.01},
+    "reste_alimentaire":   {"recyclage": 0.02, "dechet": 0.10, "compost": 0.87, "dangereux": 0.01},
+    "papier_essuietout":   {"recyclage": 0.03, "dechet": 0.10, "compost": 0.86, "dangereux": 0.01},
+    "carton_graisseux":    {"recyclage": 0.10, "dechet": 0.85, "compost": 0.04, "dangereux": 0.01},
+    "sac_plastique":       {"recyclage": 0.10, "dechet": 0.87, "compost": 0.02, "dangereux": 0.01},
+    "styromousse":         {"recyclage": 0.05, "dechet": 0.92, "compost": 0.02, "dangereux": 0.01},
+    "capsule_cafe":        {"recyclage": 0.15, "dechet": 0.80, "compost": 0.02, "dangereux": 0.03},
+    "verre_brise":         {"recyclage": 0.05, "dechet": 0.92, "compost": 0.02, "dangereux": 0.01},
+    "pile":                {"recyclage": 0.02, "dechet": 0.08, "compost": 0.00, "dangereux": 0.90},
+    "ampoule":             {"recyclage": 0.02, "dechet": 0.15, "compost": 0.00, "dangereux": 0.83},
+    "medicament":          {"recyclage": 0.01, "dechet": 0.09, "compost": 0.00, "dangereux": 0.90},
+    "huile_cuisine":       {"recyclage": 0.01, "dechet": 0.15, "compost": 0.00, "dangereux": 0.84},
+}
+
+_DEFAULT_PRIOR: dict[str, float] = {
+    "recyclage": 0.40, "dechet": 0.40, "compost": 0.10, "dangereux": 0.10
+}
