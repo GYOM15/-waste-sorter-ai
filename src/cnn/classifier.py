@@ -49,13 +49,21 @@ def classify_image(image_path: str) -> dict[str, float]:
     """
     Classifie une image et retourne les scores de confiance par classe.
 
-    TODO (Membre A) : orchestrer _load_model, _preprocess_image et
-    _run_inference. Retourner un dict {classe: score} trie desc,
-    scores sommant a ~1.0.
+    Orchestre les trois etapes dans l'ordre :
+      1. Charger le modele entraine
+      2. Preparer l'image pour MobileNetV2
+      3. Faire tourner le modele et retourner les scores
+
+    Args:
+        image_path : chemin vers l'image (jpg, png...)
+
+    Returns:
+        dict[str, float] — ex: {"pile": 0.89, ...}
+        Trie par score decroissant. Scores somment a ~1.0.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer classify_image."
-    )
+    model        = _load_model()
+    preprocessed = _preprocess_image(image_path)
+    return _run_inference(model, preprocessed)
 
 
 def get_top_prediction(predictions: dict[str, float]) -> tuple[str, float]:
