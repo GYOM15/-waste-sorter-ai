@@ -56,7 +56,36 @@ BATCH_SIZE = 32     # nombre d'images traitees en meme temps
 EPOCHS     = 10     # nombre de passages complets sur le dataset
 LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
 
+def _reorganize_images():
+    """
+    Copie les images du dataset Kaggle dans nos dossiers par classe.
 
+    Kaggle range ses images dans des dossiers avec ses propres noms.
+    On les recopie dans data/train_ready/ avec nos noms de classes.
+    Si data/train_ready/ existe deja, on ne fait rien.
+    """
+    if TRAIN_DIR.exists():
+        print("Les images sont deja organisees, on passe cette etape.")
+        return
+
+    print("Organisation des images en cours...")
+    for kaggle_class, our_class in CLASS_MAPPING.items():
+        src = DATA_DIR / kaggle_class
+        dst = TRAIN_DIR / our_class
+        dst.mkdir(parents=True, exist_ok=True)
+
+        if not src.exists():
+            print(f"  Dossier Kaggle introuvable : {src}, on passe.")
+            continue
+
+        # On copie chaque image dans le bon dossier
+        import shutil
+        for img in src.iterdir():
+            if img.suffix.lower() in (".jpg", ".jpeg", ".png"):
+                shutil.copy(img, dst / img.name)
+
+    print("Organisation terminee.")
+    
 def train():
     """
     Lance l'entrainement complet en 5 etapes dans l'ordre :
