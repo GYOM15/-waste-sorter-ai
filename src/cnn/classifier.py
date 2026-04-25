@@ -115,15 +115,31 @@ def _load_model():
 
 def _preprocess_image(image_path: str):
     """
-    Pretraite une image pour MobileNetV2 (resize 224x224, normalize, batch).
+    Prepare l'image pour qu'elle soit compatible avec MobileNetV2.
 
-    TODO (Membre A) : charger l'image, la redimensionner a IMG_SIZE,
-    normaliser les valeurs, ajouter la dimension batch. Retourner un
-    array compatible avec le framework choisi.
+    MobileNetV2 attend des images de taille 224x224, avec des valeurs
+    normalisees selon les statistiques d'ImageNet. On ajoute aussi
+    une dimension batch car le modele traite des lots d'images.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer _preprocess_image."
-    )
+    import torch
+    from torchvision import transforms
+    from PIL import Image
+
+    transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        ),
+    ])
+
+    # On charge l'image et on la convertit en RGB
+    # pour eviter les problemes avec les images en niveaux de gris
+    img = Image.open(image_path).convert("RGB")
+
+    # unsqueeze(0) ajoute la dimension batch : (3,224,224) -> (1,3,224,224)
+    return transform(img).unsqueeze(0)
 
 
 def _run_inference(model, preprocessed_image) -> dict[str, float]:
