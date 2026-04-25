@@ -42,3 +42,35 @@ CLASS_MAPPING = {
 # C'est un sous-ensemble des 20 classes du projet, limite par
 # ce que le dataset Kaggle couvre.
 OUR_CLASSES = sorted(set(CLASS_MAPPING.values()))
+
+# Dossiers utilisés pendant l'entrainement
+DATA_DIR  = Path("data/garbage_classification")  # images Kaggle telechargees
+TRAIN_DIR = Path("data/train_ready")             # images triees par classe
+MODEL_DIR = Path("data/model")                   # ou on sauvegarde le modele
+
+# Ces valeurs sont les memes que dans le labo 07B.
+# On garde 10 epochs pour eviter le surapprentissage
+# sur un dataset de cette taille.
+IMG_SIZE   = 224    # taille attendue par MobileNetV2
+BATCH_SIZE = 32     # nombre d'images traitees en meme temps
+EPOCHS     = 10     # nombre de passages complets sur le dataset
+LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
+
+
+def train():
+    """
+    Lance l'entrainement complet en 5 etapes dans l'ordre :
+      1. Copier les images Kaggle dans des dossiers par classe
+      2. Creer les DataLoaders train et validation (80/20)
+      3. Charger MobileNetV2 et adapter sa derniere couche
+      4. Lancer la boucle d'entrainement sur EPOCHS epochs
+      5. Sauvegarder le modele entraine dans data/model/
+    """
+    raise NotImplementedError(
+        "Sera implemente etape par etape dans les commits suivants."
+    )
+
+
+if __name__ == "__main__":
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    train()
