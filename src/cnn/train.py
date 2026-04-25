@@ -56,6 +56,61 @@ BATCH_SIZE = 32     # nombre d'images traitees en meme temps
 EPOCHS     = 10     # nombre de passages complets sur le dataset
 LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
 
+def _build_dataloaders():
+    """
+    Charge les images et les prepare pour l'entrainement.
+
+    On divise automatiquement en 80% train et 20% validation.
+    Les images d'entrainement ont des transformations aleatoires
+    pour que le modele apprenne mieux (rotation, miroir).
+    Les images de validation sont juste redimensionnees et normalisees.
+    """
+    # Transformations pour les images d'entrainement
+    # Le retournement aleatoire aide le modele a mieux generaliser
+    transform_train = transforms.Compose([
+        transforms.Resize((IMG_SIZE, IMG_SIZE)),
+        transforms.RandomHorizontalFlip(),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        ),
+    ])
+
+    # Transformations pour la validation — pas d'aleatoire ici
+    transform_val = transforms.Compose([
+        transforms.Resize((IMG_SIZE, IMG_SIZE)),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        ),
+    ])
+
+    # Chargement du dataset depuis les dossiers
+    full_dataset = datasets.ImageFolder(TRAIN_DIR, transform=transform_train)
+    n_val   = int(0.2 * len(full_dataset))
+    n_train = len(full_dataset) - n_val
+
+    train_ds, val_ds = torch.utils.data.random_split(
+        full_dataset, [n_train, n_val]
+    )
+
+    # On applique les transformations de validation au sous-ensemble val
+    val_ds.dataset.transform = transform_val
+
+    train_loader = torch.utils.data.DataLoader(
+        train_ds, batch_size=BATCH_SIZE, shuffle=True
+    )
+    val_loader = torch.utils.data.DataLoader(
+        val_ds, batch_size=BATCH_SIZE
+    )
+
+    print(f"Images train : {n_train} | Images val : {n_val}")
+    print(f"Classes detectees : {full_dataset.classes}")
+
+    return train_loader, val_loader, full_dataset.classes
+
 def _reorganize_images():
     """
     Copie les images du dataset Kaggle dans nos dossiers par classe.
@@ -85,7 +140,7 @@ def _reorganize_images():
                 shutil.copy(img, dst / img.name)
 
     print("Organisation terminee.")
-    
+
 def train():
     """
     Lance l'entrainement complet en 5 etapes dans l'ordre :
