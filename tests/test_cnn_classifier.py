@@ -119,3 +119,27 @@ class TestIsUncertain:
         """Un score trop bas ne doit pas etre uncertain."""
         preds = {"pile": 0.20, "canette_aluminium": 0.80}
         assert not is_uncertain(preds)
+
+class TestIsUnknown:
+    """Tests de is_unknown()."""
+
+    def test_low_score_is_unknown(self):
+        """Un score en dessous du seuil doit etre unknown."""
+        preds = {"pile": 0.35, "canette_aluminium": 0.30,
+                 "carton_propre": 0.20, "reste_alimentaire": 0.15}
+        assert is_unknown(preds)
+
+    def test_high_score_is_not_unknown(self):
+        """Un score confident ne doit pas etre unknown."""
+        preds = {"pile": 0.90, "canette_aluminium": 0.10}
+        assert not is_unknown(preds)
+
+    def test_flags_are_mutually_exclusive(self):
+        """Un seul flag doit etre True a la fois."""
+        for preds in [
+            {"pile": 0.90, "canette_aluminium": 0.10},
+            {"pile": 0.55, "canette_aluminium": 0.45},
+            {"pile": 0.20, "canette_aluminium": 0.80},
+        ]:
+            flags = [is_confident(preds), is_uncertain(preds), is_unknown(preds)]
+            assert sum(flags) == 1, f"Exactement 1 flag doit etre True, got {flags}"
