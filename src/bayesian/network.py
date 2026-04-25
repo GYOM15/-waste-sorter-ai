@@ -16,9 +16,9 @@ Principe (identique au labo 05 — exemple medical) :
     P(objet_CNN)           = evidence — probabilite marginale (denominateur
                              de Bayes)
 
-  1. Implementer _build_likelihood_table() — table P(objet|categorie)
-  2. Implementer _compute_bayes() — theoreme de Bayes complet
-  3. Implementer infer_category() — orchestration + detection d'ambiguite
+  1. _build_likelihood_table() — table P(objet|categorie)
+  2. _compute_bayes() — theoreme de Bayes complet
+  3. infer_category() — orchestration + detection d'ambiguite
 """
 
 from __future__ import annotations
