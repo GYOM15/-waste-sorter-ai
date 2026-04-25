@@ -76,3 +76,22 @@ class TestGetTopPrediction:
         preds = {"pile": 0.89, "canette_aluminium": 0.11}
         top_class, _ = get_top_prediction(preds)
         assert top_class in preds
+
+class TestIsConfident:
+    """Tests de is_confident()."""
+
+    def test_high_score_is_confident(self):
+        """Un score au dessus du seuil doit etre confident."""
+        preds = {"pile": 0.90, "canette_aluminium": 0.10}
+        assert is_confident(preds)
+
+    def test_score_at_threshold_is_confident(self):
+        """Un score exactement egal au seuil doit etre confident."""
+        preds = {"pile": THRESHOLD_CONFIDENT,
+                 "canette_aluminium": round(1.0 - THRESHOLD_CONFIDENT, 4)}
+        assert is_confident(preds)
+
+    def test_low_score_is_not_confident(self):
+        """Un score en dessous du seuil ne doit pas etre confident."""
+        preds = {"pile": 0.50, "canette_aluminium": 0.50}
+        assert not is_confident(preds)
