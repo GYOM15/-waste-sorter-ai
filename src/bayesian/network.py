@@ -1,6 +1,7 @@
 """
 Module : Bayesian Network (Reseau bayesien)
-Responsable : Membre B
+Responsable : HOUNAKEY-AKAKPO Kokou Edem Antony
+Code permanent : HOUK67320000
 Technologie : Raisonnement sous incertitude — Semaine 4
 
 Approche : Theoreme de Bayes applique manuellement avec numpy,
@@ -15,12 +16,6 @@ Principe (identique au labo 05 — exemple medical) :
     P(objet_CNN)           = evidence — probabilite marginale (denominateur
                              de Bayes)
 
-Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
-  infer_category(cnn_predictions: dict[str, float]) -> dict
-
-Statut actuel : SQUELETTE — signatures a implementer par Membre B.
-
-TODO (Membre B) :
   1. Implementer _build_likelihood_table() — table P(objet|categorie)
   2. Implementer _compute_bayes() — theoreme de Bayes complet
   3. Implementer infer_category() — orchestration + detection d'ambiguite
