@@ -46,7 +46,6 @@ EX = Namespace("http://uqam.ca/inf8790/waste#")
 # -- Categories de tri valides ----------------------------------------------
 VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
 
-
 # ==========================================================================
 # INTERFACE PUBLIQUE
 # ==========================================================================
@@ -331,7 +330,7 @@ def _build_rdf_graph() -> Graph:
 
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
-    Construit un graphe NetworkX depuis le graphe RDF.    
+    Construit un graphe NetworkX depuis le graphe RDF.
 
     Permet de :
       - Visualiser les relations entre objets et catégories
