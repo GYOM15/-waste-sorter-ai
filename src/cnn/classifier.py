@@ -1,11 +1,7 @@
 """
 Module : CNN Classifier
-Technologie : Reseau de neurones convolutif (CNN) — Semaine 7
 
-Approche : Transfer learning avec MobileNetV2,
-selon l'approche du labo 07B.
-
-Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
+Interface contractuelle:
   classify_image(image_path: str) -> dict[str, float]
 """
 
@@ -40,11 +36,6 @@ IMG_SIZE: tuple = (224, 224)   # taille standard MobileNetV2
 def classify_image(image_path: str) -> dict[str, float]:
     """
     Classifie une image et retourne les scores de confiance par classe.
-
-    Orchestre les trois etapes dans l'ordre :
-      1. Charger le modele entraine
-      2. Preparer l'image pour MobileNetV2
-      3. Faire tourner le modele et retourner les scores
 
     Args:
         image_path : chemin vers l'image (jpg, png...)
@@ -89,10 +80,6 @@ def _load_model():
     """
     Charge le modele entraine depuis data/model/waste_classifier.pt.
 
-    Le fichier contient les poids du modele et la liste des classes.
-    On reconstruit la meme architecture qu'a l'entrainement,
-    puis on charge les poids sauvegardes dedans.
-    On met le modele en mode evaluation pour desactiver le dropout.
     """
     import torch
     import torchvision.models as tv_models
@@ -117,9 +104,6 @@ def _preprocess_image(image_path: str):
     """
     Prepare l'image pour qu'elle soit compatible avec MobileNetV2.
 
-    MobileNetV2 attend des images de taille 224x224, avec des valeurs
-    normalisees selon les statistiques d'ImageNet. On ajoute aussi
-    une dimension batch car le modele traite des lots d'images.
     """
     from torchvision import transforms
     from PIL import Image
@@ -145,9 +129,6 @@ def _run_inference(model, preprocessed_image) -> dict[str, float]:
     """
     Fait tourner le modele sur l'image et retourne les scores par classe.
 
-    On utilise softmax pour convertir les scores bruts en probabilites.
-    Le resultat est trie du score le plus haut au plus bas pour
-    faciliter la lecture par les autres modules du pipeline.
     """
     import torch
 
