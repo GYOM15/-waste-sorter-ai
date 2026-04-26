@@ -8,7 +8,12 @@ et l'ontologie tournent en conditions reelles.
 
 import pytest
 
-from src.decision_engine import process, RecommendationResult
+from src.decision_engine import (
+    process,
+    format_result,
+    RecommendationResult,
+    CATEGORY_ICONS,
+)
 
 
 # -- Fixtures : mock du CNN pour controler les scores -----------------------
@@ -103,3 +108,38 @@ class TestPipelineIntegration:
     def test_message_not_empty(self, mock_high_confidence):
         result = process("canette.jpg")
         assert len(result.message) > 0
+
+
+class TestFormatResult:
+    """Tests du formatage textuel."""
+
+    def test_returns_string(self, mock_high_confidence):
+        result = process("canette.jpg")
+        assert isinstance(format_result(result), str)
+
+    def test_contains_best_category(self, mock_high_confidence):
+        result = process("canette.jpg")
+        text = format_result(result)
+        assert result.best_category.upper() in text
+
+    def test_contains_top_class(self, mock_high_confidence):
+        result = process("canette.jpg")
+        text = format_result(result)
+        assert result.top_class in text
+
+    def test_not_empty(self, mock_high_confidence):
+        result = process("canette.jpg")
+        assert len(format_result(result)) > 0
+
+
+class TestCategoryIcons:
+    """Tests des icones de categories."""
+
+    def test_all_categories_have_icons(self):
+        for cat in ["recyclage", "compost", "dechet", "dangereux"]:
+            assert cat in CATEGORY_ICONS
+
+    def test_icons_are_non_empty_strings(self):
+        for cat, icon in CATEGORY_ICONS.items():
+            assert isinstance(icon, str)
+            assert len(icon) > 0
