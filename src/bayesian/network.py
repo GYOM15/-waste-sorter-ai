@@ -2,8 +2,7 @@
 Module : Bayesian Network (Reseau bayesien)
 Technologie : Raisonnement sous incertitude — Semaine 4
 
-Approche : Theoreme de Bayes applique manuellement avec numpy,
-selon l'approche du labo 05 du cours (pas de bibliotheque externe).
+Approche : Theoreme de Bayes applique manuellement avec numpy.
 
 Principe  :
   P(categorie | objet_CNN) = P(objet_CNN | categorie) x P(categorie) / P(objet_CNN)
