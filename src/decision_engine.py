@@ -1,41 +1,30 @@
 """
 Module : Decision Engine (Moteur de decision)
-Responsable : Membre D
-Technologie : Integration — orchestration du pipeline complet
 
-Role dans le pipeline :
-  Orchestre les trois modules (CNN, Bayesien, Ontologie) pour produire
-  une recommandation finale structuree a partir d'une image.
+Orchestre les trois modules (CNN, Bayesien, Ontologie) pour produire
+une recommandation finale structuree a partir d'une image.
 
-  Flux :
-    image -> CNN -> predictions -> Bayesien -> categorie + confiance
-                                             -> Ontologie -> regle + conseil
-                                                           -> Reponse finale
+Flux :
+  image -> CNN -> predictions -> Bayesien -> categorie + confiance
+                                          -> Ontologie -> regle + conseil
+                                                       -> Reponse finale
 
 Interface contractuelle (utilisee par app.py) :
   process(image_path: str) -> RecommendationResult
-
-Statut actuel : SQUELETTE — signatures a implementer par Membre D.
-
-TODO (Membre D) :
-  1. Implementer process() une fois les modules A/B/C termines
-  2. Implementer format_result() pour l'affichage console/debug
-  3. Ajouter la gestion des erreurs (image corrompue, fichier manquant)
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from src.cnn.classifier import (  # noqa: F401
+from src.cnn.classifier import (
     classify_image,
     get_top_prediction,
-    is_confident,
     is_uncertain,
     is_unknown,
 )
-from src.bayesian.network import infer_category  # noqa: F401
-from src.ontology.knowledge_base import get_rule  # noqa: F401
+from src.bayesian.network import infer_category
+from src.ontology.knowledge_base import get_rule
 
 
 # ==========================================================================
@@ -96,23 +85,85 @@ def process(image_path: str) -> RecommendationResult:
     """
     Orchestre le pipeline complet : image -> recommandation de tri.
 
-    TODO (Membre D) : enchainer classify_image -> infer_category ->
-    get_rule, remplir un RecommendationResult, et determiner le status
-    (ok / uncertain / unknown) selon les seuils CNN et l'ambiguite
-    bayesienne.
+    Enchaine les trois modules dans l'ordre :
+      1. CNN -> dict des scores par classe
+      2. Bayesien -> distribution sur les categories de tri
+      3. Ontologie -> regle, conseil et source pour la classe top
+
+    Le statut final ("ok" | "uncertain" | "unknown") depend des seuils
+    de confiance du CNN et de l'ambiguite signalee par le bayesien.
     """
-    raise NotImplementedError(
-        "TODO (Membre D) : implementer process."
+    # -- Etape 1 : Classification CNN -------------------------------------
+    cnn_preds = classify_image(image_path)
+    top_class, cnn_conf = get_top_prediction(cnn_preds)
+
+    # -- Etape 2 : Inference bayesienne -----------------------------------
+    bayes_result = infer_category(cnn_preds)
+
+    # -- Etape 3 : Consultation de l'ontologie ----------------------------
+    rule = get_rule(top_class)
+
+    # -- Etape 4 : Construction du resultat -------------------------------
+    result = RecommendationResult(
+        image_path=image_path,
+        cnn_predictions=cnn_preds,
+        top_class=top_class,
+        cnn_confidence=round(cnn_conf, 4),
+        category_probabilities=bayes_result["probabilities"],
+        best_category=bayes_result["best_category"],
+        bayesian_confidence=bayes_result["confidence"],
+        rule=rule,
     )
+
+    # -- Etape 5 : Enrichissement selon le statut -------------------------
+    if is_unknown(cnn_preds):
+        result.status = "unknown"
+        result.message = (
+            "Objet non reconnu. Confiance trop faible pour une "
+            "recommandation fiable. Consultez le guide de tri "
+            "de votre municipalite."
+        )
+    elif is_uncertain(cnn_preds) or bayes_result["is_ambiguous"]:
+        result.status = "uncertain"
+        result.message = (
+            f"Identification incertaine. Categorie probable : "
+            f"{result.best_category} — verifiez visuellement."
+        )
+        if rule:
+            result.advice = rule.get("advice", "")
+            result.material = rule.get("material", "")
+            result.source = rule.get("source", "")
+    else:
+        result.status = "ok"
+        result.message = "Categorie identifiee avec confiance."
+        if rule:
+            result.advice = rule.get("advice", "")
+            result.material = rule.get("material", "")
+            result.source = rule.get("source", "")
+
+    return result
 
 
 def format_result(result: RecommendationResult) -> str:
     """
     Formate un RecommendationResult en texte lisible (debug / console).
 
-    TODO (Membre D) : composer un texte multi-lignes avec icone, classe
-    detectee, categorie finale, confiances, message, conseil et source.
+    Compose un texte multi-lignes avec icone, classe detectee,
+    categorie finale, confiances, message, conseil et source.
     """
-    raise NotImplementedError(
-        "TODO (Membre D) : implementer format_result."
-    )
+    icon = CATEGORY_ICONS.get(result.best_category, "?")
+    lines = [
+        "Resultat de tri",
+        "-" * 40,
+        f"Objet detecte  : {result.top_class} "
+        f"({result.cnn_confidence:.0%})",
+        f"Categorie      : {icon} {result.best_category.upper()} "
+        f"({result.bayesian_confidence:.0%})",
+        f"Statut         : {result.status}",
+        f"Message        : {result.message}",
+    ]
+    if result.advice:
+        lines.append(f"Conseil        : {result.advice}")
+    if result.source:
+        lines.append(f"Source         : {result.source}")
+    return "\n".join(lines)
