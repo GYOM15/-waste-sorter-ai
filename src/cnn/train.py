@@ -1,18 +1,10 @@
 """
-Script d'entrainement du CNN 
-
 Entraine MobileNetV2 par transfer learning sur le dataset de
-classification des dechets (style labo 07B).
+classification des dechets.
 
 Usage :
   python -m src.cnn.train
 
-Etapes :
-  1. Telecharger le dataset Kaggle Garbage Classification
-     https://www.kaggle.com/datasets/mostafaabla/garbage-classification
-  2. Placer les images dans data/train_ready/<classe>/
-  3. Implementer train() : charger les images, fine-tuner MobileNetV2,
-     sauvegarder le modele dans data/model/
 """
 
 from pathlib import Path
@@ -60,9 +52,6 @@ def _save_checkpoint(model, classes):
     """
     Sauvegarde le modele entraine dans data/model/.
 
-    On sauvegarde aussi la liste des classes dans le meme fichier.
-    classifier.py en a besoin pour associer
-    chaque score a son nom de classe au moment de l'inference.
     """
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     checkpoint = {
@@ -77,10 +66,6 @@ def _run_training(model, device, train_loader, val_loader):
     """
     Lance la boucle d'entrainement sur EPOCHS epochs.
 
-    A chaque epoch on fait deux choses :
-      - On entraine sur les images de train et on ajuste les poids
-      - On evalue sur les images de validation sans toucher aux poids
-    Ca permet de voir si le modele apprend vraiment ou s'il memorise.
     """
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
     criterion = nn.CrossEntropyLoss()
@@ -123,13 +108,6 @@ def _build_model(n_classes: int):
     """
     Charge MobileNetV2 pre-entraine et adapte sa derniere couche.
 
-    On garde tous les poids existants tels quels — le modele sait
-    deja reconnaitre des formes, textures et couleurs grace a
-    son entrainement sur ImageNet. On remplace juste la derniere
-    couche pour qu'elle retourne nos classes a nous.
-
-    C'est le principe du transfer learning : on reutilise le travail
-    deja fait, on n'entraine que ce qui est nouveau.
     """
     # On utilise le GPU Apple Silicon si disponible, sinon le CPU
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
@@ -148,10 +126,6 @@ def _build_dataloaders():
     """
     Charge les images et les prepare pour l'entrainement.
 
-    On divise automatiquement en 80% train et 20% validation.
-    Les images d'entrainement ont des transformations aleatoires
-    pour que le modele apprenne mieux (rotation, miroir).
-    Les images de validation sont juste redimensionnees et normalisees.
     """
     # Transformations pour les images d'entrainement
     # Le retournement aleatoire aide le modele a mieux generaliser
@@ -203,9 +177,6 @@ def _reorganize_images():
     """
     Copie les images du dataset Kaggle dans nos dossiers par classe.
 
-    Kaggle range ses images dans des dossiers avec ses propres noms.
-    On les recopie dans data/train_ready/ avec nos noms de classes.
-    Si data/train_ready/ existe deja, on ne fait rien.
     """
     if TRAIN_DIR.exists():
         print("Les images sont deja organisees, on passe cette etape.")
@@ -231,12 +202,7 @@ def _reorganize_images():
 
 def train():
     """
-    Lance l'entrainement complet en 5 etapes dans l'ordre :
-      1. Copier les images Kaggle dans des dossiers par classe
-      2. Creer les DataLoaders train et validation (80/20)
-      3. Charger MobileNetV2 et adapter sa derniere couche
-      4. Lancer la boucle d'entrainement sur EPOCHS epochs
-      5. Sauvegarder le modele entraine dans data/model/
+    Lance l'entrainement complet
     """
     _reorganize_images()
     train_loader, val_loader, classes = _build_dataloaders()
