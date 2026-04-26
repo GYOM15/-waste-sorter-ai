@@ -341,17 +341,40 @@ Voir [`docs/blog.md`](docs/blog.md) pour les formules complètes, les exemples c
 
 ## Entraîner le modèle
 
-Le CNN couvre 9 classes effectives, entraînées sur le dataset public *Garbage Classification* (Kaggle).
+Le CNN couvre 9 classes effectives, entraînées sur le dataset public *Garbage Classification* (Kaggle). PyTorch est déjà installé par `make setup` (extra `[gpu]`).
 
-### 1. Récupérer le dataset
+### 1. Configurer les credentials Kaggle
+
+Créer un compte sur [kaggle.com](https://kaggle.com), puis aller dans **Settings → API → Create New Token**. Noter le username et la clé API, puis :
 
 ```bash
-# Via la Kaggle CLI
-kaggle datasets download -d mostafaabla/garbage-classification
-unzip garbage-classification.zip -d data/garbage_classification/
+mkdir -p ~/.kaggle
+echo '{"username":"TON_USERNAME","key":"TON_API_KEY"}' > ~/.kaggle/kaggle.json
+chmod 600 ~/.kaggle/kaggle.json
 ```
 
-### 2. Mapper les classes vers nos catégories
+Installer la CLI Kaggle dans le venv et tester la connexion :
+
+```bash
+.venv/bin/pip install kaggle
+.venv/bin/kaggle datasets list | head -3
+```
+
+### 2. Télécharger le dataset
+
+```bash
+.venv/bin/kaggle datasets download -d mostafaabla/garbage-classification \
+    -p data/ --unzip
+```
+
+Le dataset (~500 Mo) contient 8 213 images en 12 classes. Une fois téléchargé, le dossier `data/garbage_classification/` doit contenir :
+
+```
+battery/  brown-glass/  cardboard/  clothes/  green-glass/  metal/
+paper/    plastic/      shoes/      trash/    biological/   white-glass/
+```
+
+### 3. Mapper les classes vers nos catégories
 
 Le dataset Kaggle a 12 classes brutes ; nous en gardons 9 après mapping :
 
@@ -365,10 +388,10 @@ biological  → reste_alimentaire  trash      → carton_graisseux
 
 Mettre les images dans `data/train_ready/<classe>/` selon ce mapping.
 
-### 3. Lancer l'entraînement
+### 4. Lancer l'entraînement
 
 ```bash
-python -m src.cnn.train
+KMP_DUPLICATE_LIB_OK=TRUE python -m src.cnn.train
 ```
 
 Sortie attendue (~30 minutes sur CPU, ~5 minutes sur GPU/MPS) :
