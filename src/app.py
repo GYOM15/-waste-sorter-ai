@@ -8,11 +8,13 @@ Lancement :
   streamlit run src/app.py
 """
 
+import os
 import tempfile
 
+import pandas as pd
 import streamlit as st
 
-from src.decision_engine import (  # noqa: F401
+from src.decision_engine import (
     process,
     format_result,
     CATEGORY_ICONS,
@@ -63,6 +65,97 @@ if uploaded_file is not None:
     ) as tmp:
         tmp.write(uploaded_file.read())
         tmp_path = tmp.name
+
+    try:
+        with st.spinner("Analyse en cours..."):
+            try:
+                result = process(tmp_path)
+            except Exception as exc:
+                st.error(f"Erreur lors de l'analyse : {exc}")
+                st.stop()
+
+        # -- Affichage du resultat ---------------------------------------
+        with col2:
+            icon = CATEGORY_ICONS.get(result.best_category, "?")
+            color = CATEGORY_COLORS.get(result.best_category, "#888780")
+
+            if result.status == "unknown":
+                st.error("Objet non reconnu")
+                st.warning(result.message)
+
+            elif result.status == "uncertain":
+                st.warning(f"{icon} Resultat incertain")
+                top_two = sorted(
+                    result.category_probabilities.items(),
+                    key=lambda x: x[1],
+                    reverse=True,
+                )[:2]
+                for cat, prob in top_two:
+                    cat_icon = CATEGORY_ICONS.get(cat, "")
+                    st.write(f"{cat_icon} **{cat}** : {prob:.0%}")
+                st.info(result.message)
+
+            else:
+                # Cas confiant : bandeau colore avec la categorie
+                st.markdown(
+                    f"""
+                    <div style='
+                        background: {color}18;
+                        border: 2px solid {color};
+                        border-radius: 12px;
+                        padding: 16px 20px;
+                        text-align: center;
+                    '>
+                        <div style='font-size: 2.5rem;'>{icon}</div>
+                        <div style='font-size: 1.4rem; font-weight: 600; color: {color};'>
+                            {result.best_category.upper()}
+                        </div>
+                        <div style='font-size: 0.85rem; color: #888;'>
+                            Confiance : {result.bayesian_confidence:.0%}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                st.markdown("")
+
+                if result.advice:
+                    st.info(f"💡 {result.advice}")
+                if result.material:
+                    st.caption(f"Matiere : {result.material}")
+                if result.source:
+                    st.caption(f"Source : {result.source}")
+
+        # -- Panneau de debogage (developpement) -------------------------
+        with st.expander("🔬 Details techniques"):
+            df = pd.DataFrame(
+                list(result.category_probabilities.items()),
+                columns=["Categorie", "Probabilite"],
+            ).sort_values("Probabilite", ascending=False)
+            st.bar_chart(df.set_index("Categorie"))
+
+            st.markdown("**Predictions CNN (top 5) :**")
+            for cls, score in sorted(
+                result.cnn_predictions.items(),
+                key=lambda x: x[1],
+                reverse=True,
+            )[:5]:
+                st.progress(score, text=f"{cls} : {score:.1%}")
+
+            st.markdown("**Probabilites bayesiennes :**")
+            for cat, prob in sorted(
+                result.category_probabilities.items(),
+                key=lambda x: x[1],
+                reverse=True,
+            ):
+                cat_icon = CATEGORY_ICONS.get(cat, "")
+                st.progress(prob, text=f"{cat_icon} {cat} : {prob:.1%}")
+
+            st.code(format_result(result))
+
+    finally:
+        # Nettoyage du fichier temporaire
+        os.unlink(tmp_path)
 
 else:
     # Etat initial — aucune image soumise
