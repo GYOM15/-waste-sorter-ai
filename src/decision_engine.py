@@ -1,26 +1,16 @@
 """
 Module : Decision Engine (Moteur de decision)
-Responsable : Membre D
-Technologie : Integration — orchestration du pipeline complet
 
-Role dans le pipeline :
-  Orchestre les trois modules (CNN, Bayesien, Ontologie) pour produire
-  une recommandation finale structuree a partir d'une image.
+Orchestre les trois modules (CNN, Bayesien, Ontologie) pour produire
+une recommandation finale structuree a partir d'une image.
 
-  Flux :
-    image -> CNN -> predictions -> Bayesien -> categorie + confiance
-                                             -> Ontologie -> regle + conseil
-                                                           -> Reponse finale
+Flux :
+  image -> CNN -> predictions -> Bayesien -> categorie + confiance
+                                          -> Ontologie -> regle + conseil
+                                                       -> Reponse finale
 
 Interface contractuelle (utilisee par app.py) :
   process(image_path: str) -> RecommendationResult
-
-Statut actuel : SQUELETTE — signatures a implementer par Membre D.
-
-TODO (Membre D) :
-  1. Implementer process() une fois les modules A/B/C termines
-  2. Implementer format_result() pour l'affichage console/debug
-  3. Ajouter la gestion des erreurs (image corrompue, fichier manquant)
 """
 
 from __future__ import annotations
