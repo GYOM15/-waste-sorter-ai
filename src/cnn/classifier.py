@@ -7,14 +7,6 @@ selon l'approche du labo 07B.
 
 Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
   classify_image(image_path: str) -> dict[str, float]
-
-Statut actuel : SQUELETTE — signatures a implementer par Membre A.
-
-TODO  :
-  1. Implementer _load_model()       — charger le modele fine-tune
-  2. Implementer _preprocess_image() — normaliser l'image pour MobileNetV2
-  3. Implementer _run_inference()    — executer model.predict() et retourner les scores
-  4. Entrainer le modele avec train.py, sauvegarder dans data/model/
 """
 
 from __future__ import annotations
@@ -61,7 +53,7 @@ def classify_image(image_path: str) -> dict[str, float]:
         dict[str, float] — ex: {"pile": 0.89, ...}
         Trie par score decroissant. Scores somment a ~1.0.
     """
-    model        = _load_model()
+    model = _load_model()
     preprocessed = _preprocess_image(image_path)
     return _run_inference(model, preprocessed)
 
@@ -111,7 +103,7 @@ def _load_model():
     )
     n_classes = len(checkpoint["our_classes"])
 
-    # On recrée la meme architecture que dans train.py
+    # On recree la meme architecture que dans train.py
     model = tv_models.mobilenet_v2(weights=None)
     model.classifier[1] = torch.nn.Linear(model.last_channel, n_classes)
     model.load_state_dict(checkpoint["model_state"])
@@ -129,7 +121,6 @@ def _preprocess_image(image_path: str):
     normalisees selon les statistiques d'ImageNet. On ajoute aussi
     une dimension batch car le modele traite des lots d'images.
     """
-    import torch
     from torchvision import transforms
     from PIL import Image
 
@@ -148,6 +139,7 @@ def _preprocess_image(image_path: str):
 
     # unsqueeze(0) ajoute la dimension batch : (3,224,224) -> (1,3,224,224)
     return transform(img).unsqueeze(0)
+
 
 def _run_inference(model, preprocessed_image) -> dict[str, float]:
     """
@@ -170,7 +162,7 @@ def _run_inference(model, preprocessed_image) -> dict[str, float]:
     # Pas besoin de calculer les gradients en inference
     with torch.no_grad():
         outputs = model(preprocessed_image)
-        scores  = torch.softmax(outputs, dim=1)[0].numpy()
+        scores = torch.softmax(outputs, dim=1)[0].numpy()
 
     result = {cls: float(scores[i]) for i, cls in enumerate(model_classes)}
     return dict(sorted(result.items(), key=lambda x: x[1], reverse=True))
