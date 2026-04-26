@@ -4,7 +4,7 @@
 
 **Identifie un déchet domestique à partir d'une photo et recommande la bonne catégorie de tri, avec justification sourcée.**
 
-[![CI](https://github.com/<org>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<org>/<repo>/actions)
+[![CI](https://github.com/GYOM15/waste-sorter-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/GYOM15/waste-sorter-ai/actions)
 [![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen.svg)](#tests)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -720,7 +720,7 @@ Les 20 règles de l'ontologie s'appuient sur des références publiques :
   title  = {Waste Sorter AI: A multi-modal household waste sorting assistant},
   author = {{Équipe INF8790}},
   year   = {2026},
-  url    = {https://github.com/<org>/<repo>},
+  url    = {https://github.com/GYOM15/waste-sorter-ai},
   note   = {Projet de session, Université du Québec à Montréal}
 }
 ```
