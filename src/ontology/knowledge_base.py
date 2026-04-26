@@ -332,7 +332,7 @@ def _build_rdf_graph() -> Graph:
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
     Construit un graphe NetworkX depuis le graphe RDF.
-   
+    
     Permet de :
       - Visualiser les relations entre objets et catégories
       - Trouver les descendants d'une catégorie
