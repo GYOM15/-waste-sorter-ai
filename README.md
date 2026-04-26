@@ -739,10 +739,10 @@ Les 20 règles de l'ontologie s'appuient sur des références publiques :
 
 | Membre | Module | GitHub |
 |--------|--------|--------|
-| Prénom Nom | CNN Classifier | [@github](https://github.com/github) |
-| Prénom Nom | Réseau bayésien | [@github](https://github.com/github) |
-| Prénom Nom | Ontologie / Knowledge Base | [@github](https://github.com/github) |
-| Prénom Nom | Intégration & Interface | [@github](https://github.com/github) |
+| Bakomen Tatto Paul Christian | CNN Classifier | [@Tatto-47](https://github.com/Tatto-47) |
+| Kokou Edem Antony Hounakey-Akakpo | Réseau bayésien | [@TonyTEKAH](https://github.com/TonyTEKAH) |
+| José David Cadena Díaz | Ontologie / Knowledge Base | [@jdavidcdcol](https://github.com/jdavidcdcol) |
+| Guy Olivier Yanouba Millimouno | Intégration & Interface | [@GYOM15](https://github.com/GYOM15) |
 
 ---
 
