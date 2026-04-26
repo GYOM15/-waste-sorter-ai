@@ -97,7 +97,7 @@ def _build_likelihood_table(
                 j = categories.index(category)
                 table[i][j] = 0.80
 
-    column_sums = table.sum(axis=0, keepdims=True)
+    column_sums = table.sum(axis=1, keepdims=True)
     column_sums[column_sums == 0] = 1.0
 
     table = table / column_sums
