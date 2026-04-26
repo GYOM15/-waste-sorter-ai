@@ -158,9 +158,22 @@ def format_result(result: RecommendationResult) -> str:
     """
     Formate un RecommendationResult en texte lisible (debug / console).
 
-    TODO (Membre D) : composer un texte multi-lignes avec icone, classe
-    detectee, categorie finale, confiances, message, conseil et source.
+    Compose un texte multi-lignes avec icone, classe detectee,
+    categorie finale, confiances, message, conseil et source.
     """
-    raise NotImplementedError(
-        "TODO (Membre D) : implementer format_result."
-    )
+    icon = CATEGORY_ICONS.get(result.best_category, "?")
+    lines = [
+        "Resultat de tri",
+        "-" * 40,
+        f"Objet detecte  : {result.top_class} "
+        f"({result.cnn_confidence:.0%})",
+        f"Categorie      : {icon} {result.best_category.upper()} "
+        f"({result.bayesian_confidence:.0%})",
+        f"Statut         : {result.status}",
+        f"Message        : {result.message}",
+    ]
+    if result.advice:
+        lines.append(f"Conseil        : {result.advice}")
+    if result.source:
+        lines.append(f"Source         : {result.source}")
+    return "\n".join(lines)
