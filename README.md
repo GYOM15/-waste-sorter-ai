@@ -120,17 +120,15 @@ Aucune des trois prises isolément ne suffirait. C'est leur intégration qui pro
 git clone <url-du-repo>
 cd waste-sorter-ai
 
-# 2. Environnement virtuel
-python3 -m venv .venv
+# 2. Setup en une commande (venv + deps + hooks)
+make setup
+
+# 3. Activer le venv
 source .venv/bin/activate          # macOS / Linux
 # .venv\Scripts\activate            # Windows PowerShell
 
-# 3. Dépendances
-pip install --upgrade pip
-pip install -r requirements.txt
-
 # 4. Lancer
-streamlit run src/app.py
+make run
 ```
 
 Ouvre `http://localhost:8501`, dépose une photo, lis la recommandation. Voilà.
@@ -147,39 +145,42 @@ Ouvre `http://localhost:8501`, dépose une photo, lis la recommandation. Voilà.
 | pip | 24.0 | `pip install --upgrade pip` |
 | Git | 2.x | Pour cloner et activer les hooks partagés |
 
-### Installation classique (venv + pip)
+### Recommandée — `make setup`
+
+```bash
+git clone <url-du-repo>
+cd waste-sorter-ai
+make setup
+source .venv/bin/activate
+```
+
+`make setup` enchaîne : création du venv, mise à jour de pip, installation du projet en mode editable avec les extras `[dev]` (pytest, flake8) et `[gpu]` (torch, torchvision), puis activation du hook `commit-msg` partagé.
+
+### Manuelle (si tu préfères contrôler chaque étape)
 
 ```bash
 git clone <url-du-repo>
 cd waste-sorter-ai
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install --upgrade pip
+pip install -e ".[dev,gpu]"
+git config core.hooksPath .githooks
 ```
 
-### Installation avec PyTorch
+### Profils d'installation
 
-Pour charger le modèle `.pt` entraîné et faire de l'inférence, il faut PyTorch :
+| Commande | Ce qu'elle installe |
+|----------|---------------------|
+| `pip install -e .` | Core seulement (streamlit, numpy, rdflib, networkx, pillow, pandas) |
+| `pip install -e ".[dev]"` | Core + outils de test (pytest, pytest-cov, flake8) |
+| `pip install -e ".[gpu]"` | Core + PyTorch (torch, torchvision) |
+| `pip install -e ".[dev,gpu]"` | Tout (équivalent à `make setup`) |
 
-```bash
-# CPU seul (suffisant pour l'inférence)
-pip install torch torchvision
-
-# Avec CUDA (entraînement plus rapide)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-```
-
-Sur Apple Silicon, l'entraînement utilisera automatiquement le backend MPS (Metal Performance Shaders) :
+Sur Apple Silicon, l'entraînement utilisera automatiquement le backend MPS :
 
 ```python
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-```
-
-### Installation rapide avec `uv` (alternative)
-
-```bash
-uv venv
-uv pip install -r requirements.txt
 ```
 
 ---
@@ -310,7 +311,9 @@ waste-sorter-ai/
 ├── docs/
 │   └── blog.md                  # Blog explicatif détaillé
 ├── .github/workflows/ci.yml     # CI : pytest sur chaque push/PR
-├── requirements.txt
+├── .githooks/commit-msg          # Hook de validation des commits
+├── pyproject.toml                # Config du projet + dépendances
+├── Makefile                      # make setup / test / lint / run
 ├── LICENSE
 └── README.md
 ```
@@ -636,12 +639,9 @@ Quatre pistes :
 
 ```bash
 deactivate                       # quitter le venv si actif
-rm -rf .venv .pytest_cache       # supprimer venv et caches pytest
-find . -name __pycache__ -type d -exec rm -rf {} +
-python3 -m venv .venv
+make clean                       # supprime venv et caches
+make setup                       # recrée tout
 source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
 ```
 
 </details>
@@ -670,10 +670,8 @@ git clone <ton-fork>
 cd waste-sorter-ai
 
 # 2. Setup
-python3 -m venv .venv
+make setup
 source .venv/bin/activate
-pip install -r requirements.txt
-git config core.hooksPath .githooks
 
 # 3. Branche
 git checkout -b feature/ma-contribution
