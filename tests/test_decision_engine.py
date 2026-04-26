@@ -143,3 +143,32 @@ class TestCategoryIcons:
         for cat, icon in CATEGORY_ICONS.items():
             assert isinstance(icon, str)
             assert len(icon) > 0
+
+
+class TestPipelineConsistency:
+    """Tests de coherence entre les sorties du pipeline."""
+
+    def test_top_class_in_predictions(self, mock_high_confidence):
+        """top_class doit etre une cle de cnn_predictions."""
+        result = process("canette.jpg")
+        assert result.top_class in result.cnn_predictions
+
+    def test_cnn_confidence_matches_predictions(self, mock_high_confidence):
+        """cnn_confidence doit egaler cnn_predictions[top_class]."""
+        result = process("canette.jpg")
+        expected = result.cnn_predictions[result.top_class]
+        assert abs(result.cnn_confidence - expected) < 0.001
+
+    def test_bayesian_confidence_matches_probabilities(
+        self, mock_high_confidence,
+    ):
+        """bayesian_confidence doit egaler probabilities[best_category]."""
+        result = process("canette.jpg")
+        expected = result.category_probabilities[result.best_category]
+        assert abs(result.bayesian_confidence - expected) < 0.001
+
+    def test_rule_consistent_with_top_class(self, mock_high_confidence):
+        """Sur cas confiant, la regle d'ontologie matche best_category."""
+        result = process("canette.jpg")
+        if result.rule is not None and result.status == "ok":
+            assert result.rule["category"] == result.best_category
