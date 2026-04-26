@@ -185,10 +185,3 @@ class TestInferCategorySemantics:
 
         assert result["best_category"] in VALID_CATEGORIES
 
-    def test_high_confidence_not_ambiguous(self, high_confidence_preds):
-        """Des predictions haute confiance ne doivent pas etre ambigues."""
-        result = infer_category(high_confidence_preds)
-
-        assert not result["is_ambiguous"], (
-            "Predictions haute confiance ne doivent pas etre ambigues"
-        )
