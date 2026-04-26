@@ -23,17 +23,6 @@ Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
   get_prior_probabilities(class_name: str) -> dict[str, float]
   get_categories() -> list[str]
 
-Statut actuel : SQUELETTE — signatures a implementer par Membre C.
-
-TODO (Membre C) :
-  1. Implementer _build_rdf_graph() avec les 20 objets sources
-     (voir data/ontology.json pour la liste de reference)
-  2. Implementer _build_networkx_graph() pour la visualisation
-  3. Definir _MOCK_PRIORS : priors bayesiens par objet
-     (4 valeurs par objet, somme = 1.0)
-  4. Implementer les fonctions de l'API publique
-  5. Verifier les sources (Ville de Montreal / Recyc-Quebec)
-
 Sources officielles :
   - Ville de Montreal — Bac bleu :
       https://montreal.ca/articles/que-mettre-dans-le-bac-bleu
@@ -68,10 +57,6 @@ def get_rule(class_name: str) -> dict | None:
     """
     Requête SPARQL sur le graphe RDF pour récupérer la règle d'un objet.
     Style labo 03 — Data Fabric.
-
-    TODO (Membre C) :
-      - Ajouter tous les objets dans _build_rdf_graph()
-      - La requête SPARQL est déjà correcte, pas besoin de la modifier
 
     Args:
         class_name : identifiant CNN (ex: "canette_aluminium")
@@ -112,10 +97,6 @@ def get_all_classes() -> list[str]:
     """
     Requête SPARQL pour lister tous les objets connus.
 
-    TODO (Membre C) :
-      - S'assurer que chaque classe ici correspond à une classe CNN
-        dans data/classes.json
-
     Returns:
         list[str] — identifiants des objets (ex: ["canette_aluminium", ...])
     """
@@ -132,12 +113,6 @@ def get_all_classes() -> list[str]:
 def get_prior_probabilities(class_name: str) -> dict[str, float]:
     """
     Probabilités a priori P(catégorie | objet) pour le réseau bayésien.
-
-    TODO (Membre C) :
-      - Compléter _MOCK_PRIORS pour tous les objets ajoutés
-      - Méthode : encoder la règle principale à 0.90+ et distribuer
-        le reste sur les autres catégories
-      - Vérifier que chaque entrée somme à 1.0
 
     Args:
         class_name : identifiant CNN
@@ -190,11 +165,6 @@ def _build_rdf_graph() -> Graph:
       g = Graph()
       EX = Namespace("http://uqam.ca/inf8790/waste#")
       g.add((sujet, prédicat, objet))
-
-    TODO (Membre C) :
-      - Compléter avec les 20 objets finaux
-      - Vérifier les sources (Ville de Montréal / Recyc-Québec)
-      - Ajouter les triplets manquants pour chaque objet
 
     Retourne : rdflib.Graph peuplé
     """
@@ -377,11 +347,6 @@ def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
       - Trouver les descendants d'une catégorie
       - Identifier les nœuds racines (ancêtres ultimes, in_degree == 0)
 
-    TODO (Membre C) :
-      - Enrichir ce graphe pour la visualisation dans le blog
-      - Exemple du labo 03 :
-          graphe.add_edge("canette_aluminium", "recyclage", relation="appartient_à")
-          ancetres = [n for n in graphe.nodes() if graphe.in_degree(n) == 0]
     """
     graphe = nx.DiGraph()
 
