@@ -1,13 +1,10 @@
 """
 Module : Bayesian Network (Reseau bayesien)
-Responsable : HOUNAKEY-AKAKPO Kokou Edem Antony
-Code permanent : HOUK67320000
 Technologie : Raisonnement sous incertitude — Semaine 4
 
-Approche : Theoreme de Bayes applique manuellement avec numpy,
-selon l'approche du labo 05 du cours (pas de bibliotheque externe).
+Approche : Theoreme de Bayes applique manuellement avec numpy.
 
-Principe (identique au labo 05 — exemple medical) :
+Principe  :
   P(categorie | objet_CNN) = P(objet_CNN | categorie) x P(categorie) / P(objet_CNN)
   ou :
     P(categorie)           = prior issu de l'ontologie (knowledge_base)
@@ -76,7 +73,7 @@ def _build_likelihood_table(
     known_classes: list[str],
 ) -> np.ndarray:
     """
-    Construit la table P(objet_CNN | categorie) style labo 05 partie B.
+    Construit la table P(objet_CNN | categorie) .
 
     La matrice est initialisee avec un bruit de base de 0.05.
     Une valeur haute de 0.80 est placee sur la categorie de chaque

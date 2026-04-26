@@ -1,6 +1,5 @@
 """
 Tests — src/bayesian/network.py
-Responsable des tests : HOUNAKEY-AKAKPO Kokou Edem Antony (HOUK67320000)
 
 Verifie que l'inference bayesienne respecte
 l'interface contractuelle et produit des resultats coherents.
