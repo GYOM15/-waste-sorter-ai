@@ -90,21 +90,21 @@ C'est exactement la division classique en IA entre *perception*, *raisonnement* 
 flowchart TD
     img[Photo utilisateur]
 
-    subgraph Module_A["CNN — Membre A"]
+    subgraph Module_A["CNN — Tatto"]
         load[_load_model] --> pre[_preprocess_image]
         pre --> infer[_run_inference]
     end
 
-    subgraph Module_B["Réseau bayésien — Membre B"]
+    subgraph Module_B["Réseau bayésien — Tony"]
         like[_build_likelihood_table] --> bayes[_compute_bayes]
     end
 
-    subgraph Module_C["Knowledge Base — Membre C"]
+    subgraph Module_C["Knowledge Base — José"]
         rdf[(Graph RDF<br/>20 objets)] --> sparql[Requête SPARQL]
         sparql --> rule[get_rule]
     end
 
-    subgraph Module_D["Decision Engine + UI — Membre D"]
+    subgraph Module_D["Decision Engine + UI — Guy"]
         eng[process]
         eng --> ui[Streamlit]
     end
@@ -701,10 +701,10 @@ python -m src.cnn.train
 
 | Membre | Module |
 |--------|--------|
-| Membre A | CNN Classifier |
-| Membre B | Réseau bayésien |
-| Membre C | Ontologie / Knowledge Base |
-| Membre D | Intégration & Interface |
+| Bakomen Tatto Paul Christian | CNN Classifier |
+| Kokou Edem Antony Hounakey-Akakpo | Réseau bayésien |
+| José David Cadena Díaz | Ontologie / Knowledge Base |
+| Guy Olivier Yanouba Millimouno | Intégration & Interface |
 
 Projet de session pour **INF8790 — Fondements de l'Intelligence Artificielle**, UQAM, Hiver 2026.
 

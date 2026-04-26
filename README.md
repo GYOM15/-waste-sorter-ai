@@ -4,7 +4,7 @@
 
 **Identifie un déchet domestique à partir d'une photo et recommande la bonne catégorie de tri, avec justification sourcée.**
 
-[![CI](https://github.com/<org>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<org>/<repo>/actions)
+[![CI](https://github.com/GYOM15/waste-sorter-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/GYOM15/waste-sorter-ai/actions)
 [![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen.svg)](#tests)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -120,17 +120,15 @@ Aucune des trois prises isolément ne suffirait. C'est leur intégration qui pro
 git clone <url-du-repo>
 cd waste-sorter-ai
 
-# 2. Environnement virtuel
-python3 -m venv .venv
+# 2. Setup en une commande (venv + deps + hooks)
+make setup
+
+# 3. Activer le venv
 source .venv/bin/activate          # macOS / Linux
 # .venv\Scripts\activate            # Windows PowerShell
 
-# 3. Dépendances
-pip install --upgrade pip
-pip install -r requirements.txt
-
 # 4. Lancer
-streamlit run src/app.py
+make run
 ```
 
 Ouvre `http://localhost:8501`, dépose une photo, lis la recommandation. Voilà.
@@ -147,39 +145,42 @@ Ouvre `http://localhost:8501`, dépose une photo, lis la recommandation. Voilà.
 | pip | 24.0 | `pip install --upgrade pip` |
 | Git | 2.x | Pour cloner et activer les hooks partagés |
 
-### Installation classique (venv + pip)
+### Recommandée — `make setup`
+
+```bash
+git clone <url-du-repo>
+cd waste-sorter-ai
+make setup
+source .venv/bin/activate
+```
+
+`make setup` enchaîne : création du venv, mise à jour de pip, installation du projet en mode editable avec les extras `[dev]` (pytest, flake8) et `[gpu]` (torch, torchvision), puis activation du hook `commit-msg` partagé.
+
+### Manuelle (si tu préfères contrôler chaque étape)
 
 ```bash
 git clone <url-du-repo>
 cd waste-sorter-ai
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install --upgrade pip
+pip install -e ".[dev,gpu]"
+git config core.hooksPath .githooks
 ```
 
-### Installation avec PyTorch
+### Profils d'installation
 
-Pour charger le modèle `.pt` entraîné et faire de l'inférence, il faut PyTorch :
+| Commande | Ce qu'elle installe |
+|----------|---------------------|
+| `pip install -e .` | Core seulement (streamlit, numpy, rdflib, networkx, pillow, pandas) |
+| `pip install -e ".[dev]"` | Core + outils de test (pytest, pytest-cov, flake8) |
+| `pip install -e ".[gpu]"` | Core + PyTorch (torch, torchvision) |
+| `pip install -e ".[dev,gpu]"` | Tout (équivalent à `make setup`) |
 
-```bash
-# CPU seul (suffisant pour l'inférence)
-pip install torch torchvision
-
-# Avec CUDA (entraînement plus rapide)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-```
-
-Sur Apple Silicon, l'entraînement utilisera automatiquement le backend MPS (Metal Performance Shaders) :
+Sur Apple Silicon, l'entraînement utilisera automatiquement le backend MPS :
 
 ```python
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-```
-
-### Installation rapide avec `uv` (alternative)
-
-```bash
-uv venv
-uv pip install -r requirements.txt
 ```
 
 ---
@@ -310,7 +311,9 @@ waste-sorter-ai/
 ├── docs/
 │   └── blog.md                  # Blog explicatif détaillé
 ├── .github/workflows/ci.yml     # CI : pytest sur chaque push/PR
-├── requirements.txt
+├── .githooks/commit-msg          # Hook de validation des commits
+├── pyproject.toml                # Config du projet + dépendances
+├── Makefile                      # make setup / test / lint / run
 ├── LICENSE
 └── README.md
 ```
@@ -338,17 +341,40 @@ Voir [`docs/blog.md`](docs/blog.md) pour les formules complètes, les exemples c
 
 ## Entraîner le modèle
 
-Le CNN couvre 9 classes effectives, entraînées sur le dataset public *Garbage Classification* (Kaggle).
+Le CNN couvre 9 classes effectives, entraînées sur le dataset public *Garbage Classification* (Kaggle). PyTorch est déjà installé par `make setup` (extra `[gpu]`).
 
-### 1. Récupérer le dataset
+### 1. Configurer les credentials Kaggle
+
+Créer un compte sur [kaggle.com](https://kaggle.com), puis aller dans **Settings → API → Create New Token**. Noter le username et la clé API, puis :
 
 ```bash
-# Via la Kaggle CLI
-kaggle datasets download -d mostafaabla/garbage-classification
-unzip garbage-classification.zip -d data/garbage_classification/
+mkdir -p ~/.kaggle
+echo '{"username":"TON_USERNAME","key":"TON_API_KEY"}' > ~/.kaggle/kaggle.json
+chmod 600 ~/.kaggle/kaggle.json
 ```
 
-### 2. Mapper les classes vers nos catégories
+Installer la CLI Kaggle dans le venv et tester la connexion :
+
+```bash
+.venv/bin/pip install kaggle
+.venv/bin/kaggle datasets list | head -3
+```
+
+### 2. Télécharger le dataset
+
+```bash
+.venv/bin/kaggle datasets download -d mostafaabla/garbage-classification \
+    -p data/ --unzip
+```
+
+Le dataset (~500 Mo) contient 8 213 images en 12 classes. Une fois téléchargé, le dossier `data/garbage_classification/` doit contenir :
+
+```
+battery/  brown-glass/  cardboard/  clothes/  green-glass/  metal/
+paper/    plastic/      shoes/      trash/    biological/   white-glass/
+```
+
+### 3. Mapper les classes vers nos catégories
 
 Le dataset Kaggle a 12 classes brutes ; nous en gardons 9 après mapping :
 
@@ -362,10 +388,10 @@ biological  → reste_alimentaire  trash      → carton_graisseux
 
 Mettre les images dans `data/train_ready/<classe>/` selon ce mapping.
 
-### 3. Lancer l'entraînement
+### 4. Lancer l'entraînement
 
 ```bash
-python -m src.cnn.train
+KMP_DUPLICATE_LIB_OK=TRUE python -m src.cnn.train
 ```
 
 Sortie attendue (~30 minutes sur CPU, ~5 minutes sur GPU/MPS) :
@@ -466,10 +492,10 @@ Définit les 20 classes du CNN et les seuils de décision :
 ```
 main (protégée)         ←─ stable, releases
   └── dev (protégée)    ←─ intégration
-       ├── feature/cnn          (Membre A)
-       ├── feature/bayesian     (Membre B)
-       ├── feature/ontology     (Membre C)
-       └── feature/integration  (Membre D)
+       ├── feature/cnn          (Tatto)
+       ├── feature/bayesian     (Tony)
+       ├── feature/ontology     (José)
+       └── feature/integration  (Guy)
 ```
 
 Aucun push direct sur `main` ni `dev` — tout passe par PR avec revue.
@@ -636,12 +662,9 @@ Quatre pistes :
 
 ```bash
 deactivate                       # quitter le venv si actif
-rm -rf .venv .pytest_cache       # supprimer venv et caches pytest
-find . -name __pycache__ -type d -exec rm -rf {} +
-python3 -m venv .venv
+make clean                       # supprime venv et caches
+make setup                       # recrée tout
 source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
 ```
 
 </details>
@@ -670,10 +693,8 @@ git clone <ton-fork>
 cd waste-sorter-ai
 
 # 2. Setup
-python3 -m venv .venv
+make setup
 source .venv/bin/activate
-pip install -r requirements.txt
-git config core.hooksPath .githooks
 
 # 3. Branche
 git checkout -b feature/ma-contribution
@@ -718,9 +739,12 @@ Les 20 règles de l'ontologie s'appuient sur des références publiques :
 ```bibtex
 @misc{wastesorterai2026,
   title  = {Waste Sorter AI: A multi-modal household waste sorting assistant},
-  author = {{Équipe INF8790}},
+  author = {Tatto, Bakomen Paul Christian and
+            Hounakey-Akakpo, Kokou Edem Antony and
+            Cadena Díaz, José David and
+            Millimouno, Guy Olivier Yanouba},
   year   = {2026},
-  url    = {https://github.com/<org>/<repo>},
+  url    = {https://github.com/GYOM15/waste-sorter-ai},
   note   = {Projet de session, Université du Québec à Montréal}
 }
 ```
@@ -741,10 +765,10 @@ Les 20 règles de l'ontologie s'appuient sur des références publiques :
 
 | Membre | Module | GitHub |
 |--------|--------|--------|
-| Prénom Nom | CNN Classifier | [@github](https://github.com/github) |
-| Prénom Nom | Réseau bayésien | [@github](https://github.com/github) |
-| Prénom Nom | Ontologie / Knowledge Base | [@github](https://github.com/github) |
-| Prénom Nom | Intégration & Interface | [@github](https://github.com/github) |
+| Bakomen Tatto Paul Christian | CNN Classifier | [@Tatto-47](https://github.com/Tatto-47) |
+| Kokou Edem Antony Hounakey-Akakpo | Réseau bayésien | [@TonyTEKAH](https://github.com/TonyTEKAH) |
+| José David Cadena Díaz | Ontologie / Knowledge Base | [@jdavidcdcol](https://github.com/jdavidcdcol) |
+| Guy Olivier Yanouba Millimouno | Intégration & Interface | [@GYOM15](https://github.com/GYOM15) |
 
 ---
 

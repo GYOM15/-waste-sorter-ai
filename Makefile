@@ -14,7 +14,7 @@ $(VENV):
 	$(PIP) install --upgrade pip
 
 install: $(VENV)
-	$(PIP) install -e ".[dev]"
+	$(PIP) install -e ".[dev,gpu]"
 
 hooks:
 	git config core.hooksPath .githooks
