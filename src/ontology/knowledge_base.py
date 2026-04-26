@@ -51,8 +51,8 @@ from __future__ import annotations
 
 # -- Bibliotheques du labo 03 -----------------------------------------------
 import networkx as nx
-from rdflib import Graph, Literal, RDF, Namespace
-from rdflib.namespace import FOAF
+from rdflib import Graph, Literal, RDF, Namespace  # noqa: F401
+from rdflib.namespace import FOAF  # noqa: F401
 
 # -- Namespace local (identique au labo 03 — Data Fabric) -------------------
 EX = Namespace("http://uqam.ca/inf8790/waste#")

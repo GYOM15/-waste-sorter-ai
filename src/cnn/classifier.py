@@ -1,21 +1,8 @@
 """
 Module : CNN Classifier
-Responsable : Membre A
-Technologie : Reseau de neurones convolutif (CNN) — Semaine 7
 
-Approche : Transfer learning avec MobileNetV2,
-selon l'approche du labo 07B.
-
-Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
+Interface contractuelle:
   classify_image(image_path: str) -> dict[str, float]
-
-Statut actuel : SQUELETTE — signatures a implementer par Membre A.
-
-TODO (Membre A) :
-  1. Implementer _load_model()       — charger le modele fine-tune
-  2. Implementer _preprocess_image() — normaliser l'image pour MobileNetV2
-  3. Implementer _run_inference()    — executer model.predict() et retourner les scores
-  4. Entrainer le modele avec train.py, sauvegarder dans data/model/
 """
 
 from __future__ import annotations
@@ -50,13 +37,16 @@ def classify_image(image_path: str) -> dict[str, float]:
     """
     Classifie une image et retourne les scores de confiance par classe.
 
-    TODO (Membre A) : orchestrer _load_model, _preprocess_image et
-    _run_inference. Retourner un dict {classe: score} trie desc,
-    scores sommant a ~1.0.
+    Args:
+        image_path : chemin vers l'image (jpg, png...)
+
+    Returns:
+        dict[str, float] — ex: {"pile": 0.89, ...}
+        Trie par score decroissant. Scores somment a ~1.0.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer classify_image."
-    )
+    model = _load_model()
+    preprocessed = _preprocess_image(image_path)
+    return _run_inference(model, preprocessed)
 
 
 def get_top_prediction(predictions: dict[str, float]) -> tuple[str, float]:
@@ -88,38 +78,72 @@ def is_unknown(predictions: dict[str, float]) -> bool:
 # ==========================================================================
 def _load_model():
     """
-    Charge le modele fine-tune depuis data/model/.
+    Charge le modele entraine depuis data/model/waste_classifier.pt.
 
-    TODO (Membre A) : choisir un framework (Keras+JAX comme le labo 07B,
-    ou PyTorch), charger le fichier sauvegarde apres entrainement,
-    retourner l'objet modele pret pour l'inference.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer _load_model."
+    import torch
+    import torchvision.models as tv_models
+
+    checkpoint = torch.load(
+        str(_MODEL_DIR / "waste_classifier.pt"),
+        map_location="cpu"
     )
+    n_classes = len(checkpoint["our_classes"])
+
+    # On recree la meme architecture que dans train.py
+    model = tv_models.mobilenet_v2(weights=None)
+    model.classifier[1] = torch.nn.Linear(model.last_channel, n_classes)
+    model.load_state_dict(checkpoint["model_state"])
+
+    # Mode evaluation : desactive le dropout, important pour l'inference
+    model.eval()
+    return model
 
 
 def _preprocess_image(image_path: str):
     """
-    Pretraite une image pour MobileNetV2 (resize 224x224, normalize, batch).
+    Prepare l'image pour qu'elle soit compatible avec MobileNetV2.
 
-    TODO (Membre A) : charger l'image, la redimensionner a IMG_SIZE,
-    normaliser les valeurs, ajouter la dimension batch. Retourner un
-    array compatible avec le framework choisi.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer _preprocess_image."
-    )
+    from torchvision import transforms
+    from PIL import Image
+
+    transform = transforms.Compose([
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        ),
+    ])
+
+    # On charge l'image et on la convertit en RGB
+    # pour eviter les problemes avec les images en niveaux de gris
+    img = Image.open(image_path).convert("RGB")
+
+    # unsqueeze(0) ajoute la dimension batch : (3,224,224) -> (1,3,224,224)
+    return transform(img).unsqueeze(0)
 
 
 def _run_inference(model, preprocessed_image) -> dict[str, float]:
     """
-    Execute l'inference et retourne les scores softmax par classe.
+    Fait tourner le modele sur l'image et retourne les scores par classe.
 
-    TODO (Membre A) : appeler model.predict() (ou equivalent), associer
-    chaque score au nom de la classe (voir KNOWN_CLASSES), retourner
-    un dict trie par score decroissant.
     """
-    raise NotImplementedError(
-        "TODO (Membre A) : implementer _run_inference."
+    import torch
+
+    # On recupere la liste des classes depuis le checkpoint
+    # pour etre sur que l'ordre correspond bien aux scores
+    checkpoint = torch.load(
+        str(_MODEL_DIR / "waste_classifier.pt"),
+        map_location="cpu"
     )
+    model_classes = checkpoint["our_classes"]
+
+    # Pas besoin de calculer les gradients en inference
+    with torch.no_grad():
+        outputs = model(preprocessed_image)
+        scores = torch.softmax(outputs, dim=1)[0].numpy()
+
+    result = {cls: float(scores[i]) for i, cls in enumerate(model_classes)}
+    return dict(sorted(result.items(), key=lambda x: x[1], reverse=True))
