@@ -40,7 +40,6 @@ DATA_DIR = Path("data/garbage_classification")  # images Kaggle telechargees
 TRAIN_DIR = Path("data/train_ready")             # images triees par classe
 MODEL_DIR = Path("data/model")                   # ou on sauvegarde le modele
 
-# Ces valeurs sont les memes que dans le labo 07B.
 # On garde 10 epochs pour eviter le surapprentissage
 # sur un dataset de cette taille.
 IMG_SIZE = 224    # taille attendue par MobileNetV2
