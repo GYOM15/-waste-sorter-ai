@@ -53,7 +53,7 @@ VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
 def get_rule(class_name: str) -> dict | None:
     """
     Requête SPARQL sur le graphe RDF pour récupérer la règle d'un objet.
-    
+
     Args:
         class_name : identifiant CNN (ex: "canette_aluminium")
 
@@ -331,8 +331,8 @@ def _build_rdf_graph() -> Graph:
 
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
-    Construit un graphe NetworkX depuis le graphe RDF.
-    
+    Construit un graphe NetworkX depuis le graphe RDF.    
+
     Permet de :
       - Visualiser les relations entre objets et catégories
       - Trouver les descendants d'une catégorie
