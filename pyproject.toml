@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "waste-sorter-ai"
+version = "0.1.0"
+description = "Assistant IA de tri intelligent des dechets — INF8790 UQAM"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+
+dependencies = [
+    "streamlit>=1.32.0",
+    "numpy>=1.24.0",
+    "rdflib>=6.0.0",
+    "networkx>=3.0",
+    "Pillow>=10.0.0",
+    "pandas>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "flake8",
+]
+gpu = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

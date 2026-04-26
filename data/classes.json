@@ -1,0 +1,27 @@
+{
+  "_note": "Liste des classes reconnues par le CNN — doit correspondre aux clés de ontology.json et aux objets dans knowledge_base.py",
+  "classes": [
+    "canette_aluminium",
+    "bouteille_plastique",
+    "verre_bouteille",
+    "carton_propre",
+    "tetra_pak",
+    "boite_conserve",
+    "pot_yogourt",
+    "journal_magazine",
+    "bouteille_plastique_dur",
+    "reste_alimentaire",
+    "papier_essuietout",
+    "carton_graisseux",
+    "sac_plastique",
+    "styromousse",
+    "capsule_cafe",
+    "verre_brise",
+    "pile",
+    "ampoule",
+    "medicament",
+    "huile_cuisine"
+  ],
+  "threshold_confident": 0.70,
+  "threshold_uncertain": 0.40
+}
