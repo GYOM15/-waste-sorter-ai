@@ -1,12 +1,10 @@
 """
 Module : Knowledge Base (Ontologie des dechets)
-Responsable : Membre C
 Technologie : Representation des connaissances — Semaine 3
 
 Approche : rdflib (Graph RDF + requetes SPARQL) et NetworkX (DiGraph),
-selon l'approche du labo 03 du cours.
 
-Reference labo 03 :
+References :
   - rdflib : Graph, Literal, RDF, URIRef, Namespace, FOAF
   - NetworkX : DiGraph, descendants, in_degree
   - Requetes SPARQL pour acceder aux donnees
@@ -38,12 +36,11 @@ Sources officielles :
 
 from __future__ import annotations
 
-# -- Bibliotheques du labo 03 -----------------------------------------------
 import networkx as nx
 from rdflib import Graph, Literal, RDF, Namespace
 from rdflib.namespace import FOAF
 
-# -- Namespace local (identique au labo 03 — Data Fabric) -------------------
+# -- Namespace local  -------------------
 EX = Namespace("http://uqam.ca/inf8790/waste#")
 
 # -- Categories de tri valides ----------------------------------------------
@@ -56,8 +53,7 @@ VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
 def get_rule(class_name: str) -> dict | None:
     """
     Requête SPARQL sur le graphe RDF pour récupérer la règle d'un objet.
-    Style labo 03 — Data Fabric.
-
+    
     Args:
         class_name : identifiant CNN (ex: "canette_aluminium")
 
@@ -120,7 +116,7 @@ def get_prior_probabilities(class_name: str) -> dict[str, float]:
     Returns:
         dict[str, float] — {catégorie: probabilité}, somme = 1.0
     """
-    return _MOCK_PRIORS.get(class_name, _DEFAULT_PRIOR)
+    return _PRIORS.get(class_name, _DEFAULT_PRIOR)
 
 
 def get_categories() -> list[str]:
@@ -137,7 +133,6 @@ def get_networkx_graph() -> nx.DiGraph:
     """
     Retourne le graphe NetworkX (pour visualisation / blog).
 
-    Exemple d'utilisation (style labo 03) :
       g = get_networkx_graph()
       descendants_recyclage = nx.descendants(g, "recyclage")
       racines = [n for n in g.nodes() if g.in_degree(n) == 0]
@@ -153,15 +148,12 @@ def reload() -> None:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# CONSTRUCTION DU GRAPHE RDF (style labo 03 — Data Fabric)
 # Ce graphe est construit en mémoire au démarrage.
-# Membre C doit compléter les triplets RDF avec les 20 objets finaux.
 # ══════════════════════════════════════════════════════════════════════════════
 def _build_rdf_graph() -> Graph:
     """
     Construit le graphe RDF des règles de tri.
 
-    Basé sur le style du labo 03 (Data Fabric) :
       g = Graph()
       EX = Namespace("http://uqam.ca/inf8790/waste#")
       g.add((sujet, prédicat, objet))
@@ -340,8 +332,7 @@ def _build_rdf_graph() -> Graph:
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
     Construit un graphe NetworkX depuis le graphe RDF.
-    Style labo 03 : nx.DiGraph() avec add_nodes_from et add_edge.
-
+   
     Permet de :
       - Visualiser les relations entre objets et catégories
       - Trouver les descendants d'une catégorie
@@ -376,10 +367,9 @@ _NX_GRAPH:  nx.DiGraph = _build_networkx_graph(_RDF_GRAPH)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# MOCK — Probabilités a priori
-# Membre C doit compléter pour les objets ajoutés
+#  Priors du modèle bayésien
 # ══════════════════════════════════════════════════════════════════════════════
-_MOCK_PRIORS: dict[str, dict[str, float]] = {
+_PRIORS: dict[str, dict[str, float]] = {
     "canette_aluminium":   {"recyclage": 0.92, "dechet": 0.05, "compost": 0.01, "dangereux": 0.02},
     "bouteille_plastique": {"recyclage": 0.88, "dechet": 0.10, "compost": 0.01, "dangereux": 0.01},
     "verre_bouteille":     {"recyclage": 0.90, "dechet": 0.08, "compost": 0.01, "dangereux": 0.01},
