@@ -469,10 +469,10 @@ Définit les 20 classes du CNN et les seuils de décision :
 ```
 main (protégée)         ←─ stable, releases
   └── dev (protégée)    ←─ intégration
-       ├── feature/cnn          (Membre A)
-       ├── feature/bayesian     (Membre B)
-       ├── feature/ontology     (Membre C)
-       └── feature/integration  (Membre D)
+       ├── feature/cnn          (Tatto)
+       ├── feature/bayesian     (Tony)
+       ├── feature/ontology     (José)
+       └── feature/integration  (Guy)
 ```
 
 Aucun push direct sur `main` ni `dev` — tout passe par PR avec revue.
