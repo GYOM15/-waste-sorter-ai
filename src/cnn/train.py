@@ -36,17 +36,18 @@ CLASS_MAPPING = {
 OUR_CLASSES = sorted(set(CLASS_MAPPING.values()))
 
 # Dossiers utilisés pendant l'entrainement
-DATA_DIR  = Path("data/garbage_classification")  # images Kaggle telechargees
+DATA_DIR = Path("data/garbage_classification")  # images Kaggle telechargees
 TRAIN_DIR = Path("data/train_ready")             # images triees par classe
 MODEL_DIR = Path("data/model")                   # ou on sauvegarde le modele
 
 # Ces valeurs sont les memes que dans le labo 07B.
 # On garde 10 epochs pour eviter le surapprentissage
 # sur un dataset de cette taille.
-IMG_SIZE   = 224    # taille attendue par MobileNetV2
+IMG_SIZE = 224    # taille attendue par MobileNetV2
 BATCH_SIZE = 32     # nombre d'images traitees en meme temps
-EPOCHS     = 10     # nombre de passages complets sur le dataset
-LR         = 0.001  # vitesse d'apprentissage (Adam optimizer)
+EPOCHS = 10     # nombre de passages complets sur le dataset
+LR = 0.001  # vitesse d'apprentissage (Adam optimizer)
+
 
 def _save_checkpoint(model, classes):
     """
@@ -61,6 +62,7 @@ def _save_checkpoint(model, classes):
     path = MODEL_DIR / "waste_classifier.pt"
     torch.save(checkpoint, str(path))
     print(f"Modele sauvegarde dans {path}")
+
 
 def _run_training(model, device, train_loader, val_loader):
     """
@@ -84,8 +86,8 @@ def _run_training(model, device, train_loader, val_loader):
             optimizer.step()
 
             loss_sum += loss.item()
-            correct  += (outputs.argmax(1) == y).sum().item()
-            total    += y.size(0)
+            correct += (outputs.argmax(1) == y).sum().item()
+            total += y.size(0)
 
         # -- Phase validation --
         model.eval()
@@ -95,7 +97,7 @@ def _run_training(model, device, train_loader, val_loader):
             for X, y in val_loader:
                 X, y = X.to(device), y.to(device)
                 val_correct += (model(X).argmax(1) == y).sum().item()
-                val_total   += y.size(0)
+                val_total += y.size(0)
 
         print(
             f"Epoch {epoch + 1}/{EPOCHS} | "
@@ -103,6 +105,7 @@ def _run_training(model, device, train_loader, val_loader):
             f"acc: {correct / total:.2%} | "
             f"val_acc: {val_correct / val_total:.2%}"
         )
+
 
 def _build_model(n_classes: int):
     """
@@ -121,6 +124,7 @@ def _build_model(n_classes: int):
     model.classifier[1] = nn.Linear(model.last_channel, n_classes)
 
     return model.to(device), device
+
 
 def _build_dataloaders():
     """
@@ -151,7 +155,7 @@ def _build_dataloaders():
 
     # Chargement du dataset depuis les dossiers
     full_dataset = datasets.ImageFolder(TRAIN_DIR, transform=transform_train)
-    n_val   = int(0.2 * len(full_dataset))
+    n_val = int(0.2 * len(full_dataset))
     n_train = len(full_dataset) - n_val
 
     train_ds, val_ds = torch.utils.data.random_split(
@@ -172,6 +176,7 @@ def _build_dataloaders():
     print(f"Classes detectees : {full_dataset.classes}")
 
     return train_loader, val_loader, full_dataset.classes
+
 
 def _reorganize_images():
     """
@@ -199,6 +204,7 @@ def _reorganize_images():
                 shutil.copy(img, dst / img.name)
 
     print("Organisation terminee.")
+
 
 def train():
     """
