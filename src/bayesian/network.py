@@ -105,13 +105,46 @@ def _build_likelihood_table(
     return table
 
 
-def _compute_bayes(cnn_predictions, likelihood_table, categories,
-                   known_classes):
-    posterior = np.ones(len(categories))
-    for cls, score in cnn_predictions.items():
-        if cls in known_classes:
-            i = known_classes.index(cls)
-            posterior = (likelihood_table[i] * score)
-    posterior = posterior / posterior.sum()
-    return {cat: float(posterior[j]) for j, cat in enumerate(categories)}
+def _compute_bayes(
+    cnn_predictions: dict[str, float],
+    likelihood_table: np.ndarray,
+    categories: list[str],
+    known_classes: list[str],
+) -> dict[str, float]:
+    """
+    Applique Bayes en integrant tous les scores CNN.
 
+    Chaque classe predite contribue au score final de sa categorie.
+    """
+    if not categories:
+        return {}
+
+    category_scores = {
+        category: 0.0
+        for category in categories
+    }
+
+    for class_name, score in cnn_predictions.items():
+        if class_name not in known_classes:
+            continue
+
+        row_index = known_classes.index(class_name)
+        likelihood = likelihood_table[row_index]
+        safe_score = max(float(score), 0.0)
+
+        for col_index, category in enumerate(categories):
+            category_scores[category] += likelihood[col_index] * safe_score
+
+    total = sum(category_scores.values())
+
+    if total <= 0.0:
+        uniform_probability = 1.0 / len(categories)
+        return {
+            category: uniform_probability
+            for category in categories
+        }
+
+    return {
+        category: float(category_scores[category] / total)
+        for category in categories
+    }
