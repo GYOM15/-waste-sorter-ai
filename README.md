@@ -739,7 +739,10 @@ Les 20 règles de l'ontologie s'appuient sur des références publiques :
 ```bibtex
 @misc{wastesorterai2026,
   title  = {Waste Sorter AI: A multi-modal household waste sorting assistant},
-  author = {{Équipe INF8790}},
+  author = {Tatto, Bakomen Paul Christian and
+            Hounakey-Akakpo, Kokou Edem Antony and
+            Cadena Díaz, José David and
+            Millimouno, Guy Olivier Yanouba},
   year   = {2026},
   url    = {https://github.com/GYOM15/waste-sorter-ai},
   note   = {Projet de session, Université du Québec à Montréal}
