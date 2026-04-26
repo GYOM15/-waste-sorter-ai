@@ -1,12 +1,10 @@
 """
 Module : Knowledge Base (Ontologie des dechets)
-Responsable : Membre C
 Technologie : Representation des connaissances — Semaine 3
 
 Approche : rdflib (Graph RDF + requetes SPARQL) et NetworkX (DiGraph),
-selon l'approche du labo 03 du cours.
 
-Reference labo 03 :
+References :
   - rdflib : Graph, Literal, RDF, URIRef, Namespace, FOAF
   - NetworkX : DiGraph, descendants, in_degree
   - Requetes SPARQL pour acceder aux donnees
@@ -23,17 +21,6 @@ Interface contractuelle (NE PAS MODIFIER la signature des fonctions publiques) :
   get_prior_probabilities(class_name: str) -> dict[str, float]
   get_categories() -> list[str]
 
-Statut actuel : SQUELETTE — signatures a implementer par Membre C.
-
-TODO (Membre C) :
-  1. Implementer _build_rdf_graph() avec les 20 objets sources
-     (voir data/ontology.json pour la liste de reference)
-  2. Implementer _build_networkx_graph() pour la visualisation
-  3. Definir _MOCK_PRIORS : priors bayesiens par objet
-     (4 valeurs par objet, somme = 1.0)
-  4. Implementer les fonctions de l'API publique
-  5. Verifier les sources (Ville de Montreal / Recyc-Quebec)
-
 Sources officielles :
   - Ville de Montreal — Bac bleu :
       https://montreal.ca/articles/que-mettre-dans-le-bac-bleu
@@ -49,17 +36,15 @@ Sources officielles :
 
 from __future__ import annotations
 
-# -- Bibliotheques du labo 03 -----------------------------------------------
 import networkx as nx
 from rdflib import Graph, Literal, RDF, Namespace  # noqa: F401
 from rdflib.namespace import FOAF  # noqa: F401
 
-# -- Namespace local (identique au labo 03 — Data Fabric) -------------------
+# -- Namespace local  -------------------
 EX = Namespace("http://uqam.ca/inf8790/waste#")
 
 # -- Categories de tri valides ----------------------------------------------
 VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
-
 
 # ==========================================================================
 # INTERFACE PUBLIQUE
@@ -67,11 +52,6 @@ VALID_CATEGORIES = ["recyclage", "compost", "dechet", "dangereux"]
 def get_rule(class_name: str) -> dict | None:
     """
     Requête SPARQL sur le graphe RDF pour récupérer la règle d'un objet.
-    Style labo 03 — Data Fabric.
-
-    TODO (Membre C) :
-      - Ajouter tous les objets dans _build_rdf_graph()
-      - La requête SPARQL est déjà correcte, pas besoin de la modifier
 
     Args:
         class_name : identifiant CNN (ex: "canette_aluminium")
@@ -112,10 +92,6 @@ def get_all_classes() -> list[str]:
     """
     Requête SPARQL pour lister tous les objets connus.
 
-    TODO (Membre C) :
-      - S'assurer que chaque classe ici correspond à une classe CNN
-        dans data/classes.json
-
     Returns:
         list[str] — identifiants des objets (ex: ["canette_aluminium", ...])
     """
@@ -133,19 +109,13 @@ def get_prior_probabilities(class_name: str) -> dict[str, float]:
     """
     Probabilités a priori P(catégorie | objet) pour le réseau bayésien.
 
-    TODO (Membre C) :
-      - Compléter _MOCK_PRIORS pour tous les objets ajoutés
-      - Méthode : encoder la règle principale à 0.90+ et distribuer
-        le reste sur les autres catégories
-      - Vérifier que chaque entrée somme à 1.0
-
     Args:
         class_name : identifiant CNN
 
     Returns:
         dict[str, float] — {catégorie: probabilité}, somme = 1.0
     """
-    return _MOCK_PRIORS.get(class_name, _DEFAULT_PRIOR)
+    return _PRIORS.get(class_name, _DEFAULT_PRIOR)
 
 
 def get_categories() -> list[str]:
@@ -162,7 +132,6 @@ def get_networkx_graph() -> nx.DiGraph:
     """
     Retourne le graphe NetworkX (pour visualisation / blog).
 
-    Exemple d'utilisation (style labo 03) :
       g = get_networkx_graph()
       descendants_recyclage = nx.descendants(g, "recyclage")
       racines = [n for n in g.nodes() if g.in_degree(n) == 0]
@@ -178,23 +147,15 @@ def reload() -> None:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# CONSTRUCTION DU GRAPHE RDF (style labo 03 — Data Fabric)
 # Ce graphe est construit en mémoire au démarrage.
-# Membre C doit compléter les triplets RDF avec les 20 objets finaux.
 # ══════════════════════════════════════════════════════════════════════════════
 def _build_rdf_graph() -> Graph:
     """
     Construit le graphe RDF des règles de tri.
 
-    Basé sur le style du labo 03 (Data Fabric) :
       g = Graph()
       EX = Namespace("http://uqam.ca/inf8790/waste#")
       g.add((sujet, prédicat, objet))
-
-    TODO (Membre C) :
-      - Compléter avec les 20 objets finaux
-      - Vérifier les sources (Ville de Montréal / Recyc-Québec)
-      - Ajouter les triplets manquants pour chaque objet
 
     Retourne : rdflib.Graph peuplé
     """
@@ -370,18 +331,12 @@ def _build_rdf_graph() -> Graph:
 def _build_networkx_graph(rdf_graph: Graph) -> nx.DiGraph:
     """
     Construit un graphe NetworkX depuis le graphe RDF.
-    Style labo 03 : nx.DiGraph() avec add_nodes_from et add_edge.
 
     Permet de :
       - Visualiser les relations entre objets et catégories
       - Trouver les descendants d'une catégorie
       - Identifier les nœuds racines (ancêtres ultimes, in_degree == 0)
 
-    TODO (Membre C) :
-      - Enrichir ce graphe pour la visualisation dans le blog
-      - Exemple du labo 03 :
-          graphe.add_edge("canette_aluminium", "recyclage", relation="appartient_à")
-          ancetres = [n for n in graphe.nodes() if graphe.in_degree(n) == 0]
     """
     graphe = nx.DiGraph()
 
@@ -411,10 +366,9 @@ _NX_GRAPH:  nx.DiGraph = _build_networkx_graph(_RDF_GRAPH)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# MOCK — Probabilités a priori
-# Membre C doit compléter pour les objets ajoutés
+#  Priors du modèle bayésien
 # ══════════════════════════════════════════════════════════════════════════════
-_MOCK_PRIORS: dict[str, dict[str, float]] = {
+_PRIORS: dict[str, dict[str, float]] = {
     "canette_aluminium":   {"recyclage": 0.92, "dechet": 0.05, "compost": 0.01, "dangereux": 0.02},
     "bouteille_plastique": {"recyclage": 0.88, "dechet": 0.10, "compost": 0.01, "dangereux": 0.01},
     "verre_bouteille":     {"recyclage": 0.90, "dechet": 0.08, "compost": 0.01, "dangereux": 0.01},
